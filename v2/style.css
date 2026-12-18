@@ -361,3 +361,4 @@ h2{font-size:clamp(33px,8.85vw,58px)}
 .tiles{display:flex;gap:16px;padding:0 var(--pad)}
 .tile{flex:none;scroll-snap-align:center}
 }
+#home .fibres{opacity:.13}

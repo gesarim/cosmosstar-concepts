@@ -17,7 +17,7 @@ h1,h2,h3,strong,.logo{font-family:manrope,sans-serif;font-weight:550;line-height
 h2{font-size:clamp(42px,5.6vw,114px);margin:30px 0 5vw;text-wrap:balance}
 h3{font-size:clamp(24px,2.1vw,54px);letter-spacing:-.045em;line-height:1.16}
 p{font-size:clamp(16px,1.22vw,25px);line-height:1.53;color:var(--muted);max-width:48ch;margin-top:1em}
-header,.controls,nav,.btn,.logo,.actions,.rail,.rail a,.switch,aside,.wide{display:flex;align-items:center}
+header,.controls,nav,.btn,.logo,.rail,.rail a,.switch,aside,.wide{display:flex;align-items:center}
 header,.rail,aside,.wide{justify-content:space-between}
 header{position:fixed;inset:0 0 auto;z-index:10;padding:0 var(--pad);height:clamp(78px,6.8vw,130px);font-size:clamp(13px,1vw,21px);font-weight:500;transition:.45s}
 header.scrolled,header.open{background:#ffffffef;backdrop-filter:blur(16px);height:72px}
@@ -202,17 +202,11 @@ h1,h2,h3,.lead,strong{font-family:inter,Arial,sans-serif;font-weight:450;letter-
 h2{font-size:clamp(40px,4.2vw,98px);margin:0 0 4vw}
 h3{font-size:clamp(25px,2.4vw,48px)}
 p{font-size:clamp(16px,1.32vw,28px);line-height:1.48}
-#home{height:100svh;min-height:640px;display:grid;place-items:center;padding:0 var(--pad) 4vh;isolation:isolate;text-align:center}
+#home{height:100svh;display:grid;place-items:center;padding:0 var(--pad);isolation:isolate;text-align:center}
 .dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.intro{position:relative}
-.copy img{display:block;width:clamp(200px,17vw,310px);height:auto;margin:0 auto clamp(35px,3.8vw,80px)}
+#home h1{position:relative}
 h1{font-size:min(6.08vw,10svh);font-weight:450;line-height:1.04;letter-spacing:-.069em}
 em{font-style:normal;color:inherit}
-.actions{justify-content:center;margin-top:clamp(46px,5.2vw,106px);gap:10px;flex-direction:row-reverse}
-.proof{position:relative;display:inline-flex;align-items:center;gap:14px;font-size:clamp(13px,1.02vw,20px);background:#f5f6f8de;backdrop-filter:blur(7px);border:1px solid #12162018;border-radius:40px;padding:7px 8px 7px 18px;margin-top:18px;min-height:44px}
-.proof i{height:8px;width:8px;background:var(--blue);border-radius:100%}
-.proof svg{margin-left:10px;background:white;border-radius:30px;width:28px;height:28px;padding:5px}
-.proof:hover svg{translate:2px 0}
 #issues{display:flex;flex-direction:column;padding:0 .9vw 6vw}
 .problem{order:-1;background:radial-gradient(ellipse at 68% 58%,#0d1945 0,#060712 40%,#030406 72%);color:white;position:relative;border-radius:3vw;padding:5.5vw;height:min(75vh,58vw);min-height:470px;display:grid;align-items:center;overflow:hidden}
 .problem h3{max-width:9em;font-size:clamp(40px,5vw,110px)}
@@ -311,14 +305,8 @@ footer{overflow:hidden;padding-bottom:0}
 @media(max-width:760px){
 :root{--pad:5.6vw}
 .controls{flex-direction:row}
-#home{min-height:600px;padding-bottom:1vh}
-.copy img{width:46vw;margin-bottom:36px}
 h1{font-size:12vw;letter-spacing:-.065em;line-height:1.06}
 h1 em{display:block}
-.actions{margin-top:38px;gap:7px}
-.actions .btn{font-size:clamp(12px,3.25vw,16px);gap:7px;min-height:46px;padding:0 11px}
-.proof{padding:5px 8px 5px 11px;gap:8px;font-size:clamp(11px,3vw,14px);margin-top:12px}
-.proof svg{margin:0;width:24px}
 h2{font-size:clamp(32px,8.6vw,52px);margin-bottom:30px}
 #issues{padding:0 3vw 46px}
 .problem{height:570px;align-items:start;padding:28px;border-radius:26px}
@@ -349,7 +337,7 @@ h2{font-size:clamp(32px,8.6vw,52px);margin-bottom:30px}
 footer .logo img{width:154px}
 .word{font-size:16vw}
 }
-@media(max-width:365px){.actions svg,.price svg{display:none}.proof i{display:none}}
+@media(max-width:365px){.price svg{display:none}}
 h1{font-weight:420}
 
 #home [data-hero-particles],#home [data-main-particles-component],#home [data-container],#home [data-container] canvas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;overflow:hidden}

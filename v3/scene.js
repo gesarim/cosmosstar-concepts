@@ -99,7 +99,7 @@ const observer=new IntersectionObserver(entries=>{
 },{rootMargin:'0px 0px -5% 0px'})
 all('.product-copy,.showcase,main h2,.lead,.team article,.cases article,.numbers div,.questions details,form').forEach(e=>observer.observe(e))
 if(!reduced.matches){
- all('h1,.copy img,.actions,.proof').forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(18px)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],{duration:800,delay:el.matches('h1')?0:170+i*100,easing:'cubic-bezier(.18,1,.32,1)',fill:'backwards'}))
+ $('h1').animate([{opacity:0,transform:'translateY(18px)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],{duration:800,easing:'cubic-bezier(.18,1,.32,1)',fill:'backwards'})
  const imgs=all('.showcase,.problem,.cases')
  let frame
  function tick(){
