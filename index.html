@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cosmosstar · Три варианта главной</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f3f8;display:flex;flex-direction:column;height:100dvh;font:14px -apple-system,Arial,sans-serif}
+nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 14px;flex-wrap:wrap;border-bottom:1px solid #dfe3ed}
+div{display:flex;gap:4px}button,a,select{cursor:pointer;background:white;color:#1a2539;border:1px solid #d9e0ed;border-radius:20px;padding:9px 16px;font:inherit;text-decoration:none}
+button[aria-pressed=true]{background:#0537fa;color:white;border-color:#0537fa}iframe{width:100%;border:0;flex:1;background:white}
+@media(max-width:680px){nav{gap:6px;padding:5px;font-size:12px}button,a,select{padding:8px 10px}}
+</style></head>
+<body><nav><div><button>1 · 3D</button><button>2 · Flow</button><button>3 · Orbit</button></div><select aria-label="Раздел">
+<option value="home">Первый экран</option><option value="issues">Задачи</option><option value="services">Услуги</option><option value="method">Этапы работы</option><option value="trust">О компании</option><option value="cases">Кейсы</option><option value="store">Магазин</option><option value="team">Команда</option><option value="faq">Вопросы</option><option value="cta">Запись на аудит</option></select><a target="_blank" rel="noopener">Открыть отдельно ↗</a></nav>
+<iframe title="Главная Cosmosstar"></iframe>
+<script>
+const versions=['v1','v2','v3'],buttons=[...document.querySelectorAll('button')],section=document.querySelector('select')
+let index=0
+function render(i){
+ index=i
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+ const link=versions[i]+'/index.html#'+section.value
+ document.querySelector('iframe').src=link
+ document.querySelector('a').href=link
+}
+buttons.forEach((b,j)=>b.onclick=()=>render(j))
+section.onchange=()=>render(index)
+render(index)
+</script></body></html>
