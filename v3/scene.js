@@ -1,7 +1,7 @@
 ;(()=>{
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)]
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const {PI,sin,cos,sqrt,exp,abs}=Math
+const {PI,sin,cos,sqrt,exp}=Math
 function particles(canvas){
  const host=canvas.parentElement,ctx=canvas.getContext('2d')
  if(!ctx)return
@@ -73,32 +73,60 @@ function particles(canvas){
  resize()
 }
 all('canvas.dust').forEach(particles)
-const scenarios=all('.problem article')
-let step=0
-function choose(i){
- step=(i+scenarios.length)%scenarios.length
- scenarios.forEach((s,j)=>{
-  s.hidden=j!==step
-  s.getAnimations().forEach(animation=>animation.cancel())
-  if(j===step&&!reduced.matches)s.animate([{opacity:.12},{opacity:1}],{duration:320,easing:'cubic-bezier(.15,1,.3,1)'})
- })
+const track = $('#scenario-track')
+const cards = all('.scenario')
+const [previous, next] = all('.switch button')
+const status = $('.scenario-status')
+let selected = 0
+
+function positionOf(card) {
+  const offset = card.offsetLeft - cards[0].offsetLeft
+  return Math.min(offset, track.scrollWidth - track.clientWidth)
 }
-choose(0)
-all('.switch button').forEach((el,i)=>el.onclick=()=>choose(step+(i?1:-1)))
-let down, startY
-$('.problem').addEventListener('touchstart',e=>{down=e.touches[0].clientX;startY=e.touches[0].clientY},{passive:true})
-$('.problem').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-down;if(abs(dx)>58 && abs(dx)>abs(e.changedTouches[0].clientY-startY))choose(step-Math.sign(dx))},{passive:true})
+function markSelected(index) {
+  selected = index
+  previous.setAttribute('aria-disabled', String(index === 0))
+  next.setAttribute('aria-disabled', String(index === cards.length - 1))
+  const label = String(index + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0')
+  if (status.textContent !== label) status.textContent = label
+}
+function goTo(index, smooth = true) {
+  if (index < 0 || index >= cards.length) return
+  markSelected(index)
+  track.scrollTo({left: positionOf(cards[index]), behavior: smooth && !reduced.matches ? 'smooth' : 'instant'})
+}
+function readPosition() {
+  const distances = cards.map(card => Math.abs(positionOf(card) - track.scrollLeft))
+  markSelected(distances.indexOf(Math.min(...distances)))
+}
+previous.addEventListener('click', () => goTo(selected - 1))
+next.addEventListener('click', () => goTo(selected + 1))
+track.addEventListener('keydown', event => {
+  const target = {ArrowLeft:selected - 1, ArrowRight:selected + 1, Home:0, End:cards.length - 1}
+  if (!(event.key in target)) return
+  event.preventDefault()
+  goTo(target[event.key])
+})
+let settled
+track.addEventListener('scroll', () => {
+  clearTimeout(settled)
+  settled = setTimeout(readPosition, 140)
+}, {passive:true})
+track.addEventListener('scrollend', readPosition)
+new ResizeObserver(() => goTo(selected, false)).observe(track)
+markSelected(0)
+
 const observer=new IntersectionObserver(entries=>{
  for(let item of entries){
   if(!item.isIntersecting)continue
   observer.unobserve(item.target);item.target.classList.add('present')
-  if(!reduced.matches)item.target.animate([{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:470,easing:'cubic-bezier(.17,1,.28,1)',fill:'backwards'})
+  if(!reduced.matches && !item.target.classList.contains('integration-copy'))item.target.animate([{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:470,easing:'cubic-bezier(.17,1,.28,1)',fill:'backwards'})
  }
 },{rootMargin:'0px 0px -5% 0px'})
-all('.product-copy,.showcase,main h2,.lead,.team article,.cases article,.numbers div,.questions details,form').forEach(e=>observer.observe(e))
+all('.product-copy,.showcase,main h2:not(#integration-title),.integration-copy,.lead,.team article,.cases article,.numbers div,.questions details,form').forEach(e=>observer.observe(e))
 if(!reduced.matches){
  $('h1').animate([{opacity:0,transform:'translateY(18px)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],{duration:800,easing:'cubic-bezier(.18,1,.32,1)',fill:'backwards'})
- const imgs=all('.showcase,.problem,.cases')
+ const imgs=all('.showcase,.cases')
  let frame
  function tick(){
   frame=0
