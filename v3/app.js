@@ -39,7 +39,7 @@ all('form').forEach(f=>{
  e.preventDefault()
  let data=new FormData(f),out=f.querySelector('output'),btn=f.querySelector('button')
  const draft=()=>{
- const subject=data.get('kind')==='store'?(en?'IT store launch updates':'Уведомление о запуске IT-магазина'):(en?'Free workflow review':'Бесплатный разбор процесса')
+ const subject=f.dataset.subject || (data.get('kind')==='store'?(en?'IT store launch updates':'Уведомление о запуске IT-магазина'):(en?'Free workflow review':'Бесплатный разбор процесса'))
  let text=[subject,...['name','phone','email','comment'].map(k=>data.get(k)||'')].join('\n')
  out.textContent=en?'Your request is ready. Send it from your email app. ':'Заявка готова. Отправьте её из своей почты. '
  let a=document.createElement('a');a.textContent=en?'Open an email draft ↗':'Открыть заявку в почте ↗';a.href='mailto:marketing@cosmosstar.ru?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(text);out.append(a)
@@ -63,7 +63,9 @@ all('form').forEach(f=>{
  document.querySelector('nav').append(link)
 }
 ;(()=>{
- const panel=document.querySelector('.diagram'),svg=panel.querySelector('svg')
+ const panel=document.querySelector('.diagram')
+ if (!panel) return
+ const svg=panel.querySelector('svg')
  const buttons=[...document.querySelectorAll('.phases button')]
  const rows=buttons.map(b=>b.closest('article'))
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
