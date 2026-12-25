@@ -463,3 +463,8 @@ h1,h2,h3,h4,.member-name,.phases button[aria-pressed=true]{color:#111}
 .color-spec{display:flex;margin:0 3cqw 3cqw;border-radius:.8cqw;overflow:hidden;height:3.3cqw}
 .color-spec i{flex:1;background:var(--navy)}
 .color-spec i:nth-child(2){background:#111}.color-spec i:nth-child(3){background:#aaa}.color-spec i:last-child{background:#eee}
+
+
+.member-plus svg,.close svg{display:block;width:16px;height:16px;flex:none}
+header .controls .btn{padding-inline:.95em;gap:.45em;line-height:1.15}
+header .controls .btn .arrow{display:block;width:.95em;height:.95em;flex:none;translate:none}
