@@ -373,12 +373,12 @@ footer aside{gap:16px}
   #home [data-container]{display:none}
 }
 
-#home{height:auto;min-height:clamp(580px,93svh,1150px);padding:112px var(--pad) 78px}
+#home{height:auto;min-height:100svh;min-height:100dvh;padding:84px var(--pad) 24px}
 .hero-copy{position:relative;display:grid;justify-items:center;max-width:1080px}
 #home [data-hero-particles]{mask-image:radial-gradient(ellipse at center,#0001 18%,#0007 46%,#000 73%)}
 .hero-copy h1{font-size:clamp(62px,7.7vw,138px);font-weight:490;line-height:.98;letter-spacing:-.07em}
 .hero-copy h1 em{display:block;color:var(--ocean)}
-.hero-copy p{font-size:clamp(17px,1.42vw,24px);max-width:53ch;margin:26px 0;text-wrap:pretty}
+.hero-copy p{font-size:clamp(17px,1.42vw,24px);max-width:44ch;margin:clamp(18px,2vw,30px) 0 0;text-wrap:balance}
 .hero-copy small{margin-top:11px;font-size:14px;letter-spacing:0;color:var(--slate)}
 #issues{padding:clamp(38px,4.7vw,84px) 0 0}
 #issues>h2{font-size:clamp(30px,3.8vw,64px);margin:0 var(--pad) clamp(22px,2.4vw,48px)}
@@ -428,9 +428,7 @@ footer aside{gap:16px}
 #services>h2{font-size:clamp(45px,6.8vw,124px);margin:0 0 clamp(32px,4vw,74px);padding-top:0}
 .tile h3{font-size:clamp(25px,2.55vw,49px)}
 @media(max-width:760px){
- #home{min-height:clamp(530px,91svh,850px);padding:96px var(--pad) 46px}
  .hero-copy h1{font-size:clamp(44px,10.8vw,80px)}
- .hero-copy p{margin:22px 0;max-width:44ch}
  .scenario{flex-basis:81vw;min-height:400px;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:clamp(20px,5.5vw,36px);gap:20px}
  .scenario-copy{width:100%}
  .scenario h3{font-size:clamp(31px,6.8vw,42px)}
