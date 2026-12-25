@@ -3,17 +3,14 @@ const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)]
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const {PI,sin,cos,sqrt,exp,abs}=Math
 function particles(canvas){
- const host=canvas.parentElement,night=host.id==='cta',ctx=canvas.getContext('2d')
+ const host=canvas.parentElement,ctx=canvas.getContext('2d')
+ if(!ctx)return
  let w,h,scale,n,t=0,last=0,raf=0,on=false,tx=.5,ty=.5,x=.5,y=.5,manual=false,boost=0
- const colors=[[31,108,255],[57,82,255],[69,69,235],[162,66,177],[247,42,79],[255,111,12],[255,190,20],[255,107,25],[250,49,94],[110,74,228],[31,108,255]]
- const palette=Array.from({length:500},(_,j)=>{
-  const k=j/50,i=Math.floor(k)
-  return 'rgb('+colors[i].map((v,a)=>Math.round(v+(colors[i+1][a]-v)*(k-i))).join(',')+')'
- })
  function draw(){
   ctx.clearRect(0,0,w,h)
   let cx=x*w,cy=y*h
   const gap=scale*(w<740?29:43)
+  if(!w||!h)return
   const radius=Math.min(w*.49,h*.7)
   const size=radius*(.68+.12*sin(t*1.1)+boost*.08)
   const fadeIn=reduced.matches?1:Math.min(1,.24+t*.94)
@@ -28,9 +25,9 @@ function particles(canvas){
    const s=exp(-d*d)*(.72+.28*sin(theta*2-t+i*.05))
    const factor=fadeIn*(.22+s*(1.9+boost*.6))*scale
    const angle=a+.3*sin(theta*4-t*.9)+.5*sin(t*.4)
-   const hue=Math.floor(500*(.5+.49*sin(a+.7*sin(t*.32)+r*.002+t*.32)))
-   ctx.fillStyle=night?'#dae7ff':palette[hue]
-   ctx.globalAlpha=night?.55:.95
+
+   ctx.fillStyle='#d5f7ff'
+   ctx.globalAlpha=.55
    ctx.beginPath()
    ctx.ellipse(px,py,factor*1.46,factor*.72,angle,0,PI*2)
    ctx.fill()
@@ -82,19 +79,20 @@ function choose(i){
  step=(i+scenarios.length)%scenarios.length
  scenarios.forEach((s,j)=>{
   s.hidden=j!==step
-  if(j===step&&!reduced.matches)s.animate([{opacity:.06,transform:'translateY(25px)'},{opacity:1,transform:'none'}],{duration:570,easing:'cubic-bezier(.15,1,.3,1)'})
+  s.getAnimations().forEach(animation=>animation.cancel())
+  if(j===step&&!reduced.matches)s.animate([{opacity:.12},{opacity:1}],{duration:320,easing:'cubic-bezier(.15,1,.3,1)'})
  })
 }
 choose(0)
 all('.switch button').forEach((el,i)=>el.onclick=()=>choose(step+(i?1:-1)))
-let down
-$('.problem').addEventListener('touchstart',e=>down=e.touches[0].clientX,{passive:true})
-$('.problem').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-down;if(abs(dx)>58)choose(step-Math.sign(dx))},{passive:true})
+let down, startY
+$('.problem').addEventListener('touchstart',e=>{down=e.touches[0].clientX;startY=e.touches[0].clientY},{passive:true})
+$('.problem').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-down;if(abs(dx)>58 && abs(dx)>abs(e.changedTouches[0].clientY-startY))choose(step-Math.sign(dx))},{passive:true})
 const observer=new IntersectionObserver(entries=>{
  for(let item of entries){
   if(!item.isIntersecting)continue
   observer.unobserve(item.target);item.target.classList.add('present')
-  if(!reduced.matches)item.target.animate([{opacity:0,translate:'0 36px'},{opacity:1,translate:'0 0'}],{duration:920,easing:'cubic-bezier(.17,1,.28,1)',fill:'backwards'})
+  if(!reduced.matches)item.target.animate([{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:470,easing:'cubic-bezier(.17,1,.28,1)',fill:'backwards'})
  }
 },{rootMargin:'0px 0px -5% 0px'})
 all('.product-copy,.showcase,main h2,.lead,.team article,.cases article,.numbers div,.questions details,form').forEach(e=>observer.observe(e))
@@ -106,6 +104,7 @@ if(!reduced.matches){
   frame=0
   for(let el of imgs){
    let r=el.getBoundingClientRect()
+   if(reduced.matches){el.style.removeProperty('--shift');el.style.removeProperty('--angle');continue}
    if(r.bottom<0||r.top>innerHeight)continue
    let y=(r.top+r.height*.5-innerHeight*.5)/innerHeight
    el.style.setProperty('--shift',y*75+'px')
@@ -113,6 +112,7 @@ if(!reduced.matches){
   }
  }
  addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(tick)},{passive:true})
+ reduced.addEventListener('change',tick)
  tick()
 }
 })()

@@ -1,7 +1,7 @@
 (()=>{
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
-const en=document.documentElement.lang==='en', motion=!matchMedia('(prefers-reduced-motion:reduce)').matches
-const header=$('header'),menu=$('#menu'),dlg=$('dialog')
+const en=document.documentElement.lang==='en', motion=matchMedia('(prefers-reduced-motion:reduce)')
+const header=$('header'),menu=$('#menu'),dlg=$('#service-info')
 function toggle(on){header.classList.toggle('open',on);menu.setAttribute('aria-expanded',on)}
 menu.onclick=()=>toggle(!header.classList.contains('open'))
 document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
@@ -12,10 +12,25 @@ all('.tile[data-info]').forEach(tile=>{
  tile.onclick=e=>{e.preventDefault();show()}
  all('a[href="#'+tile.id+'"]').forEach(a=>a.onclick=e=>{e.preventDefault();show()})
 })
-dlg.onclick=e=>{if(e.target===dlg||e.target.closest('a,button'))dlg.close()}
+all('[data-profile]').forEach(button => {
+  const profile = document.getElementById(button.dataset.profile)
+  button.addEventListener('click', () => {
+    profile.showModal()
+    reveal(profile)
+  })
+})
+all('dialog').forEach(dialog => {
+  dialog.addEventListener('click', event => {
+    if (event.target.closest('.close, a')) return dialog.close()
+    if (event.target !== dialog) return
+    const box = dialog.getBoundingClientRect()
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) dialog.close()
+  })
+})
 const ease='cubic-bezier(.16,1,.3,1)'
-function reveal(el,delay=0,dist=48){
- if(motion)el.animate([{opacity:0,transform:'translateY('+dist+'px)',filter:'blur(6px)'},{opacity:1,transform:'translateY(0)',filter:'blur(0px)'}],{duration:940,delay,easing:ease,fill:'backwards'})
+function reveal(el,delay=0,dist=8){
+ if(!motion.matches)el.animate([{opacity:0,transform:'translateY('+dist+'px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,delay,easing:ease,fill:'backwards'})
 }
 addEventListener('scroll',()=>header.classList.toggle('scrolled',scrollY>35),{passive:true})
 all('form').forEach(f=>{
