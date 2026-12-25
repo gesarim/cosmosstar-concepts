@@ -23,9 +23,12 @@ function goTo(index, smooth = true) {
   markSelected(index)
   track.scrollTo({left: positionOf(cards[index]), behavior: smooth && !reduced.matches ? 'smooth' : 'instant'})
 }
-function readPosition() {
+function nearestCard() {
   const distances = cards.map(card => Math.abs(positionOf(card) - track.scrollLeft))
-  markSelected(distances.indexOf(Math.min(...distances)))
+  return distances.indexOf(Math.min(...distances))
+}
+function readPosition() {
+  markSelected(nearestCard())
 }
 previous.addEventListener('click', () => goTo(selected - 1))
 next.addEventListener('click', () => goTo(selected + 1))
@@ -37,6 +40,8 @@ track.addEventListener('keydown', event => {
 })
 let settled
 track.addEventListener('scroll', () => {
+  const current = nearestCard()
+  cards.forEach((card, i) => card.classList.toggle('is-current', i === current))
   clearTimeout(settled)
   settled = setTimeout(readPosition, 140)
 }, {passive:true})

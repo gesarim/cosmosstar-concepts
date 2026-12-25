@@ -393,17 +393,18 @@ footer aside{gap:16px}
   position:relative;isolation:isolate;overflow:hidden;flex:0 0 min(80vw,1500px);min-width:0;
   min-height:clamp(340px,33vw,640px);padding:clamp(28px,4.2vw,84px);border:0;
   border-radius:clamp(19px,2.1vw,38px);display:flex;align-items:center;
-  scroll-snap-align:start;background:var(--navy);color:white
+  scroll-snap-align:start;background:var(--wash);color:#111
 }
+.scenario::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--navy);opacity:0}
+.scenario.is-current::before{opacity:1}
+.scenario.is-current{color:white}
+.scenario h3,.scenario .art{color:inherit}
+@media(prefers-reduced-motion:no-preference){.scenario::before{transition:opacity .42s ease}.scenario{transition:color .42s ease}}
 .scenario:last-child{scroll-snap-align:end}
-.scenario:nth-child(2){background:var(--ice);color:var(--navy)}
-.scenario:nth-child(3){background:var(--wash);color:#111}
-.scenario:nth-child(3) .art{color:var(--navy)}
 .scenario-copy{position:relative;z-index:1;width:54%}
 .scenario h3{font-size:clamp(36px,4.8vw,87px);line-height:1.04;letter-spacing:-.058em;text-wrap:balance}
 .scenario p{font-size:clamp(16px,1.38vw,23px);line-height:1.45;max-width:39ch;color:inherit;margin-top:1.1em}
-.scenario .art{position:absolute;right:2%;top:10%;width:41%;height:80%;color:var(--ice);margin:0;pointer-events:none}
-.scenario:nth-child(2) .art{color:var(--ocean)}
+.scenario .art{position:absolute;right:2%;top:10%;width:41%;height:80%;color:inherit;margin:0;pointer-events:none}
 .scenario-controls{display:flex;align-items:center;justify-content:space-between;margin:18px var(--pad) 0}
 .scenario-status{font:500 14px/1 inter,Arial,sans-serif;letter-spacing:.03em;color:var(--slate);font-variant-numeric:tabular-nums}
 .switch{gap:8px}
@@ -439,7 +440,7 @@ footer aside{gap:16px}
 }
 
 h1,h2,h3,h4,.member-name,.phases button[aria-pressed=true]{color:#111}
-.scenario:first-child h3,#cta h2{color:white}
+#cta h2{color:white}
 #faq{overflow:visible;gap:clamp(16px,4vw,70px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr)}
 #faq>h2{position:sticky;top:82px;align-self:start;margin:0}
 #cta>[data-hero-particles],#cta [data-main-particles-component],#cta [data-container],#cta [data-container] canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
