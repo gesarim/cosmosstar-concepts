@@ -126,4 +126,33 @@
     field.focus({preventScroll:true})
   }
   start.addEventListener('click', () => {start.hidden = true; content.hidden = false; render()})
+})();
+
+// Let each section introduce its content as it enters the viewport.
+(() => {
+  const preference = matchMedia('(prefers-reduced-motion: reduce)')
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      observer.unobserve(entry.target)
+      if (!preference.matches) entry.target.animate([
+        {opacity:.25, transform:'translateY(18px)'},
+        {opacity:1, transform:'translateY(0)'}
+      ], {duration:520, easing:'cubic-bezier(.16,1,.3,1)'})
+    }
+  }, {threshold:.08})
+  document.querySelectorAll('.band>h2,.practice-grid article,.report-grid article,.process-list li,.device,.case-metric').forEach(node => observer.observe(node))
+  const scene = document.querySelector('.hero-atlas,.model-stage,.product-stage')
+  const hero = scene.parentElement
+  let frame = 0
+  function updateScene() {
+    frame = 0
+    const bounds = hero.getBoundingClientRect()
+    if (bounds.bottom <= 0 || bounds.top >= innerHeight) return
+    const progress = Math.max(0, -bounds.top / bounds.height)
+    scene.style.setProperty('--scene-drift', Math.round(progress * 48) + 'px')
+  }
+  window.addEventListener('scroll', () => {
+    if (!frame && !preference.matches && innerWidth > 760) frame = requestAnimationFrame(updateScene)
+  }, {passive:true})
 })()
