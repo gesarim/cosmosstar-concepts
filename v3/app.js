@@ -102,7 +102,7 @@ all('form').forEach(f=>{
   const from=current,to=shapes[index],start=performance.now()
   if(initial||reduced.matches)return paint(to)
   function tick(now){
-   let t=Math.max(0,(now-start)/820)
+   let t=Math.max(0,(now-start)/620)
    if(t>=1)return paint(to)
    paint(from.map((line,i)=>{
     const u=Math.max(0,Math.min(1,(t-.22*i/43)/.78))
@@ -126,7 +126,7 @@ all('form').forEach(f=>{
   select(distances.indexOf(Math.min(...distances)))
  }
  function queue(){if(!raf)raf=requestAnimationFrame(sync)}
- buttons.forEach((b,i)=>b.addEventListener('click',()=>{
+ rows.forEach((row,i)=>row.addEventListener('click',()=>{
    window.scrollBy({top:middle(rows[i])-focusLine(),behavior:reduced.matches?'instant':'smooth'})
  }))
  addEventListener('scroll',queue,{passive:true})
