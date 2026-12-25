@@ -310,3 +310,5 @@
 @media(min-width:761px) and (prefers-reduced-motion:no-preference){
  .hero-atlas,.model-stage,.product-stage{translate:0 var(--scene-drift,0px)}
 }
+
+.inner .opening p{max-width:38ch;margin-top:clamp(16px,1.5vw,24px);font-size:clamp(16px,1.12vw,20px);line-height:1.45;text-wrap:balance}
