@@ -22,8 +22,8 @@ html[lang="en"] .digital-audit .opening h1{font-size:min(13cqi,112px)}
 .inner .opening .actions{align-items:center;margin-top:clamp(20px,2vw,32px);gap:clamp(16px,1.8vw,32px)}
 .inner .opening .btn{font-size:clamp(14px,1.08vw,18px);gap:.55em;min-height:46px;padding:0 1.12em}
 .inner .opening .btn svg{width:1em;height:1em;flex:none}
-.inner .opening .ghost{padding:0;border:0;color:var(--navy);background:none}
-.inner .opening .ghost:hover{color:#111;transform:none;text-decoration:underline;text-underline-offset:4px}
+.inner .opening .jump-link{padding:0;border:0;border-radius:0;color:var(--navy);background:transparent;transform:none}
+.inner .opening .jump-link:is(:hover,:focus-visible){color:#111;text-decoration:underline;text-underline-offset:4px}
 @container (max-width:360px){
  .inner .opening .actions{gap:14px}
  .inner .opening .btn{font-size:14px;gap:.45em}
@@ -54,7 +54,6 @@ html[lang="en"] .digital-audit .opening h1{font-size:min(13cqi,112px)}
 .hub-hero h1 em{color:var(--ice)}
 .hub-hero p{color:var(--ice)}
 .hub-hero .primary,.digital-price .primary{background:white;color:var(--navy)}
-.hub-hero .ghost{color:white}
 .orbit{isolation:isolate;position:relative}
 .orbit:before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse,#0e286136,transparent 65%)}
 .orbit svg{display:block;width:100%;overflow:visible}
@@ -228,8 +227,6 @@ html[lang="en"] .digital-audit .opening h1{font-size:min(13cqi,112px)}
 .hub-hero h1 em,.inner .opening h1 em{color:var(--navy)}
 .hub-hero p{color:var(--slate)}
 .hub-hero .primary{background:var(--navy);color:white}
-.hub-hero .ghost{color:var(--navy)}
-.hub-hero .ghost:hover{color:white}
 .hero-atlas,.model-stage,.product-stage{position:relative;isolation:isolate;display:grid;place-items:center;min-width:0}
 .hero-atlas{aspect-ratio:1.2}
 .atlas-grid{position:absolute;inset:0;background:radial-gradient(circle,#1113 1px,transparent 1.4px) center/18px 18px;mask-image:radial-gradient(ellipse,#000 5%,transparent 72%)}
