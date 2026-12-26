@@ -12,16 +12,6 @@
     link.addEventListener('click', () => attachNote(link.dataset.topic))
   })
 
-  const controls = [...document.querySelectorAll('[data-inspect]')]
-  function inspect(index) {
-    controls.forEach((button, i) => {
-      button.setAttribute('aria-pressed', String(index === i))
-      document.getElementById(button.getAttribute('aria-controls')).hidden = index !== i
-    })
-  }
-  controls.forEach((button, i) => button.addEventListener('click', () => inspect(i)))
-  inspect(0)
-
   const box = document.querySelector('[data-quiz]')
   const kind = box.dataset.quiz
   const content = box.querySelector('.quiz-content')
@@ -145,98 +135,6 @@
   preference.addEventListener('change',queue)
   new ResizeObserver(queue).observe(document.querySelector('main'))
   updateScene()
-})()
-
-// A continuous deck with the original, individually addressable practice links.
-;(() => {
-  const section = document.querySelector('#practices')
-  if (!section) return
-  const deck = section.querySelector('.practice-grid')
-  const cards = [...deck.children]
-  const [back, next] = section.querySelectorAll('button')
-  const small = matchMedia('(max-width:760px)')
-  const english = document.documentElement.lang === 'en'
-  let active = 0
-
-  // Each wire drawing is a different family of rotated ellipses or rounded rectangles.
-  cards.forEach((card, index) => {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg')
-    svg.setAttribute('viewBox','-100 -100 200 200')
-    svg.setAttribute('aria-hidden','true')
-    svg.setAttribute('fill','none')
-    svg.setAttribute('stroke','currentColor')
-    svg.setAttribute('stroke-width','1')
-    const [rx,ry,offset,round,count] = [
-      [85,50,12,0,52],[68,58,0,9,52],[86,27,6,0,32],[77,42,9,21,32],
-      [62,62,18,7,30],[54,23,37,0,45],[55,38,27,12,24],[89,15,0,0,24]
-    ][index]
-    for (let i=0;i<count;i++) {
-      const curve = document.createElementNS(svg.namespaceURI, round ? 'rect' : 'ellipse')
-      const a = i / count
-      const attrs = round ? {x:-rx,y:-ry,width:rx*2,height:ry*2,rx:round} : {rx,ry}
-      for (const [key,value] of Object.entries(attrs)) curve.setAttribute(key,value)
-      const angle = round ? a * 95 : a * (offset ? 360 : 180)
-      const scale = round ? 1 - a * .78 : 1
-      curve.setAttribute('transform','rotate('+angle+') translate(0 '+offset+') scale('+scale+')')
-      svg.append(curve)
-    }
-    card.querySelector('.practice-art').replaceChildren(svg)
-    card.querySelector('a').draggable = false
-  })
-  function show(index) {
-    const n = cards.length
-    active = (index+n)%n
-    cards.forEach((card,i) => {
-      const slot = (i-active+n+n/2)%n-n/2
-      card.classList.toggle('outside', Math.abs(slot)>2)
-      card.inert = Math.abs(slot)>(small.matches ? 0 : 1)
-      card.dataset.slot = slot
-      card.style.setProperty('--slot',slot)
-    })
-    deck.setAttribute('aria-label',(active+1)+' / '+n+' · '+cards[active].querySelector('h3').textContent)
-  }
-  function followHash(){
-    const index = cards.findIndex(card=>'#'+card.id===location.hash)
-    if(index>=0) show(index)
-  }
-  section.classList.add('carousel')
-  deck.setAttribute('role','group')
-  deck.setAttribute('aria-roledescription',english?'carousel':'карусель')
-  show(0)
-  followHash()
-  addEventListener('hashchange',followHash)
-  document.querySelectorAll('a[href^="#practice-"]').forEach(a=>a.addEventListener('click',()=>show(cards.findIndex(c=>c.id===a.hash.slice(1)))))
-  small.addEventListener('change',()=>show(active))
-  back.onclick=()=>show(active-1)
-  next.onclick=()=>show(active+1)
-  section.addEventListener('keydown',event=>{
-    if(!['ArrowLeft','ArrowRight'].includes(event.key)) return
-    event.preventDefault()
-    show(active+(event.key==='ArrowRight'?1:-1))
-    if(deck.contains(event.target)) cards[active].querySelector('a').focus({preventScroll:true})
-  })
-  let drag, swiped = false
-  deck.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary || e.button!==0) return
-    swiped=false
-    drag={x:e.clientX,y:e.clientY}
-    e.target.setPointerCapture(e.pointerId)
-  })
-  deck.addEventListener('pointercancel',()=>{drag=null})
-  deck.addEventListener('pointerup',e=>{
-    if(!drag) return
-    const dx=e.clientX-drag.x, dy=e.clientY-drag.y
-    drag=null
-    if(Math.abs(dx)<Math.max(32,Math.abs(dy)*1.3)) return
-    swiped=true
-    show(active+(dx<0?1:-1))
-  })
-  deck.addEventListener('click',e=>{
-    if(!swiped || !e.detail) return
-    e.preventDefault()
-    e.stopPropagation()
-    swiped=false
-  },true)
 })()
 
 // Animate the illustration only while the hero is on screen.

@@ -19,13 +19,58 @@ document.addEventListener('click',event=>{
   if(!wheel || event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return
   const link=event.target.closest('a[href^="#"]')
   const target=link && document.getElementById(link.hash.slice(1))
-  if(!target)return
+  if(!target || target.matches('#services .tile'))return
   event.preventDefault()
   if(location.hash!==link.hash)history.pushState(null,'',link.hash)
   wheel.scrollTo(target,{duration:1.04,easing:t=>1-(1-t)**4,onComplete:()=>{
     if(target.tabIndex>=0)target.focus({preventScroll:true})
   }})
 })
+// Reserve one scroll interval per item. Buttons and gestures move the same timeline.
+function pinSteps(section,stage,count,select){
+  let start=0, step=0, frame=0
+  function update(){
+    frame=0
+    const distance=-section.getBoundingClientRect().top-start
+    select(Math.max(0,Math.min(count-1,Math.round(distance/step))))
+  }
+  function measure(){
+    const available=innerHeight-stage.offsetHeight
+    const pin=Math.round(Math.min((available+72)/2,available-14))
+    step=Math.round(Math.max(260,Math.min(560,innerHeight*.46)))
+    start=Math.max(0,82-pin)
+    section.style.setProperty('--pin',pin+'px')
+    section.style.setProperty('--travel',step*(count-1)+'px')
+    update()
+  }
+  measure()
+  new ResizeObserver(measure).observe(stage)
+  addEventListener('resize',measure)
+  addEventListener('pageshow',measure)
+  addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(update)},{passive:true})
+  return index=>{
+    const top=scrollY+section.getBoundingClientRect().top+start+index*step
+    if(wheel)wheel.scrollTo(top,{immediate:true})
+    else scrollTo({top,behavior:'instant'})
+    select(index)
+  }
+}
+const checks=$('#checks')
+if(checks){
+  const buttons=all('#checks [data-inspect]')
+  const panels=buttons.map(button=>document.getElementById(button.getAttribute('aria-controls')))
+  let active=-1
+  const jump=pinSteps(checks,$('.diagnostic-stage'),buttons.length,index=>{
+    if(index===active)return
+    active=index
+    buttons.forEach((button,i)=>{
+      button.setAttribute('aria-pressed',String(i===index))
+      panels[i].hidden=i!==index
+    })
+  })
+  buttons.forEach((button,i)=>button.onclick=()=>jump(i))
+}
+
 const header=$('header'),menu=$('#menu'),dlg=$('#service-info')
 function toggle(on){header.classList.toggle('open',on);menu.setAttribute('aria-expanded',on)}
 menu.onclick=()=>{toggle(!header.classList.contains('open'));if(header.classList.contains('open'))nav.querySelector('a').focus({preventScroll:true})}
@@ -65,10 +110,10 @@ const contact = header.querySelector('.btn')
 const mobileContact = contact.cloneNode(true)
 mobileContact.className = 'mobile-cta'
 nav.append(mobileContact)
-const bySection = new Map(links.map(a => [a.hash.slice(1), a]))
-const topics = {issues:'',integration:'',services:'',consult:'',growth:'product',shop:'store',
+const bySection = new Map(links.filter(a=>a.hash).map(a => [a.hash.slice(1), a]))
+const topics = {issues:'',integration:'',services:'',industries:'cases',growth:'product',shop:'store',
   method:'',trust:'',people:'team',questions:'faq'}
-const stops = all('main > section, .products > .tile').map(section => {
+const stops = all('main > section').map(section => {
   const key = section.matches('.case-note') ? 'cases' : topics[section.id] ?? section.id
   const link = section.id === 'cta' ? contact : bySection.get(key)
   return [section, link || (document.body.classList.contains('inner') ? links[0] : null)]
@@ -85,7 +130,10 @@ function syncHeader(){
   let active = null
   for(const [section, link] of stops){
     if(section.getBoundingClientRect().top > line) break
-    active = link
+    if(section.id==='services'){
+      const id=section.querySelector('[data-slot="0"] a')?.id
+      active=id==='consult'?links[0]:bySection.get(topics[id]||id)||bySection.get('product')
+    }else active = link
   }
   header.classList.toggle('scrolled',scrollY > 36)
   if(current === active) return
@@ -107,6 +155,171 @@ compact.addEventListener('change',()=>toggle(false))
 document.fonts.ready.then(placeIndicator)
 syncHeader()
 
+// A continuous deck with the original, individually addressable practice links.
+;(() => {
+  const section = document.querySelector('#practices,#services')
+  if (!section) return
+  const home=section.id==='services'
+  const deck = section.querySelector('.practice-grid')
+  const cards = [...deck.children]
+  const [back, next] = section.querySelectorAll('button')
+  const small = matchMedia('(max-width:760px)')
+  const english = document.documentElement.lang === 'en'
+  let active = 0
+
+  // Each wire drawing is a different family of rotated ellipses or rounded rectangles.
+  cards.forEach((card, index) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg')
+    svg.setAttribute('viewBox','-100 -100 200 200')
+    svg.setAttribute('aria-hidden','true')
+    svg.setAttribute('fill','none')
+    svg.setAttribute('stroke','currentColor')
+    svg.setAttribute('stroke-width','1')
+    const [rx,ry,offset,round,count] = [
+      [85,50,12,0,52],[68,58,0,9,52],[86,27,6,0,32],[77,42,9,21,32],
+      [62,62,18,7,30],[54,23,37,0,45],[55,38,27,12,24],[89,15,0,0,24]
+    ][index]
+    for (let i=0;i<count;i++) {
+      const curve = document.createElementNS(svg.namespaceURI, round ? 'rect' : 'ellipse')
+      const a = i / count
+      const attrs = round ? {x:-rx,y:-ry,width:rx*2,height:ry*2,rx:round} : {rx,ry}
+      for (const [key,value] of Object.entries(attrs)) curve.setAttribute(key,value)
+      const angle = round ? a * 95 : a * (offset ? 360 : 180)
+      const scale = round ? 1 - a * .78 : 1
+      curve.setAttribute('transform','rotate('+angle+') translate(0 '+offset+') scale('+scale+')')
+      svg.append(curve)
+    }
+    card.querySelector('.practice-art').replaceChildren(svg)
+    card.querySelector('a').draggable = false
+  })
+  function select(index) {
+    const n = cards.length
+    active = ((index%n)+n)%n
+    cards.forEach((card,i) => {
+      const slot = (i-active+n+n/2)%n-n/2
+      card.classList.toggle('outside', Math.abs(slot)>(home?2:3))
+      card.inert = Math.abs(slot)>(small.matches ? 0 : home ? 1 : 2)
+      card.dataset.slot = slot
+      card.style.setProperty('--slot',slot)
+    })
+    if(home)requestSync()
+    else section.querySelector('.practice-position').textContent=String(active+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')
+    deck.setAttribute('aria-label',(active+1)+' / '+n+' · '+cards[active].querySelector('h3').textContent)
+  }
+  // Keep the offset fractional until the gesture ends, including across the 8 → 1 seam.
+  let pan, settleTimer
+  let jump
+  function show(index) {
+    clearTimeout(settleTimer)
+    pan = null
+    deck.classList.remove('panning')
+    deck.style.removeProperty('--pan')
+    if(jump)jump((index%cards.length+cards.length)%cards.length)
+    else select(index)
+  }
+  function moveBy(pixels) {
+    if(!pan) {
+      pan = {start:active, pixels:0, stride:cards[active].offsetWidth*(home?1.02:1.06)}
+      deck.classList.add('panning')
+    }
+    pan.pixels += pixels
+    const offset = pan.pixels / pan.stride
+    const step = Math.round(offset)
+    const index = pan.start + step
+    if((index-active)%cards.length) select(index)
+    deck.style.setProperty('--pan',offset-step)
+  }
+  function settle() {
+    if(!pan)return
+    const {start,pixels,stride} = pan
+    const steps = Math.round(Math.abs(pixels)/stride)
+    show(start + Math.sign(pixels) * (steps || (Math.abs(pixels)>=32 ? 1 : 0)))
+  }
+  section.classList.add('carousel')
+  deck.setAttribute('role','group')
+  deck.setAttribute('aria-roledescription',english?'carousel':'карусель')
+  select(0)
+  if(home){
+    jump=pinSteps(section,section.querySelector('.service-stage'),cards.length,index=>{
+      if(!pan && index!==active)select(index)
+    })
+  }
+  const targets=cards.map(card=>home?card.querySelector('a').id:card.id)
+  function followHash(){
+    const index=targets.indexOf(location.hash.slice(1))
+    if(index>=0)show(index)
+  }
+  // Fragment links to an offscreen card must move its scroll position as well.
+  document.addEventListener('click',e=>{
+    if(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)return
+    const link=e.target.closest('a[href^="#"]')
+    if(!link)return
+    const index=targets.indexOf(link.hash.slice(1))
+    if(index<0)return
+    if(home){
+      e.preventDefault()
+      if(location.hash!==link.hash)history.pushState(null,'',link.hash)
+    }
+    show(index)
+  })
+  addEventListener('hashchange',followHash)
+  if(location.hash) addEventListener('load',()=>requestAnimationFrame(followHash),{once:true})
+  small.addEventListener('change',()=>select(active))
+  back.onclick=()=>show(active-1)
+  next.onclick=()=>show(active+1)
+  section.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight'].includes(event.key)) return
+    event.preventDefault()
+    show(active+(event.key==='ArrowRight'?1:-1))
+    if(deck.contains(event.target)) cards[active].querySelector('a').focus({preventScroll:true})
+  })
+  let drag, swiped = false
+  section.addEventListener('wheel',e=>{
+    if(drag || e.ctrlKey || e.metaKey || e.defaultPrevented)return
+    const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX
+    if(!dx || (!e.shiftKey && Math.abs(dx)<=Math.abs(e.deltaY)))return
+    // Keep vertical scrolling native to the page and horizontal momentum local to the deck.
+    e.preventDefault()
+    e.stopPropagation()
+    const unit = e.deltaMode===1 ? 16 : e.deltaMode===2 ? cards[active].offsetWidth : 1
+    moveBy(dx*unit)
+    clearTimeout(settleTimer)
+    settleTimer = setTimeout(settle,135)
+  },{passive:false})
+  deck.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary || e.button!==0) return
+    settle()
+    swiped=false
+    e.target.setPointerCapture(e.pointerId)
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX}
+  })
+  deck.addEventListener('pointermove',e=>{
+    if(drag?.id!==e.pointerId)return
+    if(!swiped){
+      const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y)
+      if(dx<Math.max(7,dy*1.3))return
+      deck.setPointerCapture(e.pointerId)
+      swiped=true
+    }
+    moveBy(drag.last-e.clientX)
+    drag.last=e.clientX
+  })
+  function endDrag(e) {
+    if(drag?.id!==e.pointerId)return
+    drag=null
+    settle()
+  }
+  deck.addEventListener('pointerup',endDrag)
+  deck.addEventListener('pointercancel',endDrag)
+  deck.addEventListener('lostpointercapture',e=>{if(e.target===deck)endDrag(e)})
+  deck.addEventListener('click',e=>{
+    if(!swiped || !e.detail) return
+    e.preventDefault()
+    e.stopPropagation()
+    swiped=false
+  },true)
+})()
+
 // Reveal content once, staggering siblings that enter together. Content stays visible without JS.
 if(!motion.matches && 'IntersectionObserver' in window){
   const observer = new IntersectionObserver(entries=>{
@@ -122,7 +335,7 @@ if(!motion.matches && 'IntersectionObserver' in window){
       groups.set(parent,order+1)
       const title = el.matches('h1,h2')
       // A button must stay under the pointer even if the user clicks as the section enters.
-      const fixed = el.matches('button,a.btn,.practice-controls,.scenario-controls,.quiz-box,.actions,.price-row,.choice,form')
+      const fixed = el.matches('button,a.btn,.practice-controls,.practice-grid,.quiz-box,.actions,.price-row,.choice,form')
       const animation = el.animate(fixed ? [{opacity:0},{opacity:1}] : title ? [
         {opacity:0,transform:'translateY(42px) rotateX(-15deg)',filter:'blur(8px)'},
         {opacity:1,transform:'none',filter:'blur(0px)'}
@@ -137,7 +350,7 @@ if(!motion.matches && 'IntersectionObserver' in window){
   },{rootMargin:'0px 0px -24px 0px'})
   all([
     '.hero-copy p','.opening > *','main h2:not(#integration-title)', '.integration-copy',
-    '.scenario-track','.scenario-controls','.product-copy','.showcase','.price','.diagram',
+    '#issues article','.press a','.case-card','.manager','.price','.diagram',
     '.phases article','.lead','section > .btn','section > .wide',
     '.member','section details','.split p','form',
     '.band > p','.choice','.practice-controls','.practice-grid','.practice-footer',
@@ -253,7 +466,7 @@ all('form').forEach(f=>{
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const play = video => video.play().catch(()=>{}) // Native controls remain usable if autoplay is blocked.
   function sync(){
-    if(film.hidden || film.classList.contains('away') || document.hidden || motion.matches || navigator.connection?.saveData ||
+    if(film.hidden || film.matches('.away,.clear-controls') || document.hidden || motion.matches || navigator.connection?.saveData ||
         document.querySelector('dialog[open],header.open,form:focus-within,.quiz-box:focus-within')){
       preview.pause()
       return
@@ -262,6 +475,20 @@ all('form').forEach(f=>{
     if(!preview.hasAttribute('src'))preview.src=preview.dataset.src
     play(preview)
   }
+  // Don't cover controls or document previews as they cross the floating player.
+  const protectedAreas=document.querySelectorAll('.practice-navigation,.practice-footer,.case-open .icon,.price,.manager')
+  let nearPlayer
+  function guardControls(){
+    nearPlayer?.disconnect()
+    nearPlayer=new IntersectionObserver(entries=>{
+      for(const entry of entries)entry.target.classList.toggle('near-player',entry.isIntersecting)
+      film.classList.toggle('clear-controls',!!document.querySelector('.near-player'))
+      sync()
+    },{rootMargin:'-'+Math.max(0,innerHeight-115)+'px 0px 0px 0px'})
+    protectedAreas.forEach(el=>nearPlayer.observe(el))
+  }
+  guardControls()
+  addEventListener('resize',guardControls)
   // Keep the form and footer clear, including the last CTA on short mobile screens.
   const ending = new IntersectionObserver(()=>{
     film.classList.toggle('away',document.querySelector('#cta').getBoundingClientRect().top < innerHeight)
