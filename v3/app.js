@@ -121,7 +121,9 @@ if(!motion.matches && 'IntersectionObserver' in window){
       const order = groups.get(parent) || 0
       groups.set(parent,order+1)
       const title = el.matches('h1,h2')
-      const animation = el.animate(title ? [
+      // A button must stay under the pointer even if the user clicks as the section enters.
+      const fixed = el.matches('button,a.btn,.practice-controls,.scenario-controls,.quiz-box,.actions,.price-row,.choice,form')
+      const animation = el.animate(fixed ? [{opacity:0},{opacity:1}] : title ? [
         {opacity:0,transform:'translateY(42px) rotateX(-15deg)',filter:'blur(8px)'},
         {opacity:1,transform:'none',filter:'blur(0px)'}
       ] : [
