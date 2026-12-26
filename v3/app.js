@@ -1,16 +1,41 @@
 (()=>{
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const en=document.documentElement.lang==='en', motion=matchMedia('(prefers-reduced-motion:reduce)')
+// Smooth mouse wheels only. Keep native touch, focus, history and fragment navigation.
+let wheel
+function setupWheel(){
+  wheel?.destroy()
+  wheel = null
+  if(!motion.matches && window.Lenis) {
+    wheel = new Lenis({
+      autoRaf:true, lerp:.125,
+      prevent:node=>node.matches?.('dialog,textarea,select,header.open nav')
+    })
+  }
+}
+setupWheel()
+motion.addEventListener('change',setupWheel)
+document.addEventListener('click',event=>{
+  if(!wheel || event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return
+  const link=event.target.closest('a[href^="#"]')
+  const target=link && document.getElementById(link.hash.slice(1))
+  if(!target)return
+  event.preventDefault()
+  if(location.hash!==link.hash)history.pushState(null,'',link.hash)
+  wheel.scrollTo(target,{duration:1.04,easing:t=>1-(1-t)**4,onComplete:()=>{
+    if(target.tabIndex>=0)target.focus({preventScroll:true})
+  }})
+})
 const header=$('header'),menu=$('#menu'),dlg=$('#service-info')
 function toggle(on){header.classList.toggle('open',on);menu.setAttribute('aria-expanded',on)}
-menu.onclick=()=>toggle(!header.classList.contains('open'))
+menu.onclick=()=>{toggle(!header.classList.contains('open'));if(header.classList.contains('open'))nav.querySelector('a').focus({preventScroll:true})}
 document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && header.classList.contains('open')){toggle(false);menu.focus()}})
 all('.tile[data-info]').forEach(tile=>{
  if(!tile.dataset.info)return
  function show(){dlg.querySelector('h2').textContent=tile.querySelector('h3').textContent;dlg.querySelector('p').textContent=tile.dataset.info;dlg.showModal();reveal(dlg)}
  tile.onclick=e=>{e.preventDefault();show()}
- all('a[href="#'+tile.id+'"]').forEach(a=>a.onclick=e=>{e.preventDefault();show()})
+ all('footer a[href="#'+tile.id+'"]').forEach(a=>a.onclick=e=>{e.preventDefault();show()})
 })
 all('[data-profile]').forEach(button => {
   const profile = document.getElementById(button.dataset.profile)
@@ -32,7 +57,95 @@ const ease='cubic-bezier(.16,1,.3,1)'
 function reveal(el,delay=0,dist=8){
  if(!motion.matches)el.animate([{opacity:0,transform:'translateY('+dist+'px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,delay,easing:ease,fill:'backwards'})
 }
-addEventListener('scroll',()=>header.classList.toggle('scrolled',scrollY>35),{passive:true})
+const nav = header.querySelector('nav')
+const links = [...nav.children]
+const currentLabel = header.querySelector('.current-section')
+const compact = matchMedia('(max-width:1150px)')
+const contact = header.querySelector('.btn')
+const mobileContact = contact.cloneNode(true)
+mobileContact.className = 'mobile-cta'
+nav.append(mobileContact)
+const bySection = new Map(links.map(a => [a.hash.slice(1), a]))
+const topics = {issues:'',integration:'',services:'',consult:'',growth:'product',shop:'store',
+  method:'',trust:'',people:'team',questions:'faq'}
+const stops = all('main > section, .products > .tile').map(section => {
+  const key = section.matches('.case-note') ? 'cases' : topics[section.id] ?? section.id
+  const link = section.id === 'cta' ? contact : bySection.get(key)
+  return [section, link || (document.body.classList.contains('inner') ? links[0] : null)]
+})
+let current, pending = 0
+function placeIndicator(){
+  if(!current || current === contact || compact.matches) return
+  nav.style.setProperty('--left',current.offsetLeft+'px')
+  nav.style.setProperty('--width',current.offsetWidth+'px')
+}
+function syncHeader(){
+  pending = 0
+  const line = Math.max(100, Math.min(350, innerHeight * .33))
+  let active = null
+  for(const [section, link] of stops){
+    if(section.getBoundingClientRect().top > line) break
+    active = link
+  }
+  header.classList.toggle('scrolled',scrollY > 36)
+  if(current === active) return
+  current?.removeAttribute('aria-current')
+  current = active
+  current?.setAttribute('aria-current','location')
+  currentLabel.textContent = current?.textContent || ''
+  nav.classList.toggle('tracking',!!current && current !== contact)
+  placeIndicator()
+}
+function requestSync(){
+  if(!pending) pending = requestAnimationFrame(syncHeader)
+}
+addEventListener('scroll',requestSync,{passive:true})
+addEventListener('pageshow',requestSync)
+new ResizeObserver(requestSync).observe($('main'))
+new ResizeObserver(placeIndicator).observe(nav)
+compact.addEventListener('change',()=>toggle(false))
+document.fonts.ready.then(placeIndicator)
+syncHeader()
+
+// Reveal content once, staggering siblings that enter together. Content stays visible without JS.
+if(!motion.matches && 'IntersectionObserver' in window){
+  const observer = new IntersectionObserver(entries=>{
+    const groups = new Map()
+    for(const entry of entries){
+      if(!entry.isIntersecting) continue
+      const el = entry.target
+      observer.unobserve(el)
+      el.classList.add('present')
+      if(motion.matches || el.matches('.integration-copy,:focus-within')) continue
+      const parent = el.closest('section,footer')
+      const order = groups.get(parent) || 0
+      groups.set(parent,order+1)
+      const title = el.matches('h1,h2')
+      const animation = el.animate(title ? [
+        {opacity:0,transform:'translateY(42px) rotateX(-15deg)',filter:'blur(8px)'},
+        {opacity:1,transform:'none',filter:'blur(0px)'}
+      ] : [
+        {opacity:0,translate:'0 28px'},
+        {opacity:1,translate:'0 0'}
+      ],{duration:title?1060:800,delay:Math.min(order,3)*65,easing:ease,fill:'backwards'})
+      const finish = ()=>animation.finish()
+      el.addEventListener('focusin',finish,{once:true})
+      animation.onfinish = ()=>el.removeEventListener('focusin',finish)
+    }
+  },{rootMargin:'0px 0px -24px 0px'})
+  all([
+    '.hero-copy p','.opening > *','main h2:not(#integration-title)', '.integration-copy',
+    '.scenario-track','.scenario-controls','.product-copy','.showcase','.price','.diagram',
+    '.phases article','.lead','section > .btn','section > .wide',
+    '.member','section details','.split p','form',
+    '.band > p','.choice','.practice-controls','.practice-grid','.practice-footer',
+    '.steps-strip article','.audit-reasons article','.symptoms article','.process-list li',
+    '.scope-board .map-body','.deliverable-list article','.specimen','.price-row','.diagnostic-choices button',
+    '.inspection-stack','.report-grid article','.product-price','.case-metric','.case-note p',
+    '.case-note a','.intake p','.quiz-box','.contact-telegram','footer > *'
+  ].join(',')).forEach(el=>observer.observe(el))
+}
+
 all('form').forEach(f=>{
  f.querySelectorAll('[placeholder]').forEach(el=>el.setAttribute('aria-label',el.placeholder))
  f.onsubmit=async e=>{
@@ -42,7 +155,7 @@ all('form').forEach(f=>{
  const subject=f.dataset.subject || (data.get('kind')==='store'?(en?'IT store launch updates':'Уведомление о запуске IT-магазина'):(en?'Free workflow review':'Бесплатный разбор процесса'))
  let text=[subject,...['name','phone','email','comment'].map(k=>data.get(k)||'')].join('\n')
  out.textContent=en?'Your request is ready. Send it from your email app. ':'Заявка готова. Отправьте её из своей почты. '
- let a=document.createElement('a');a.textContent=en?'Open an email draft ↗':'Открыть заявку в почте ↗';a.href='mailto:marketing@cosmosstar.ru?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(text);out.append(a)
+ let a=document.createElement('a');a.textContent=en?'Open an email draft':'Открыть заявку в почте';a.append(contact.querySelector('svg').cloneNode(true));a.href='mailto:marketing@cosmosstar.ru?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(text);out.append(a)
  }
  if(!window.crm)return draft()
  btn.disabled=true;out.textContent=en?'Sending…':'Отправляем…'
@@ -56,12 +169,6 @@ all('form').forEach(f=>{
  }
 })
 })()
-{
- const link=document.createElement('a')
- link.className='mobile-cta';link.href='#cta'
- link.textContent=document.documentElement.lang==='ru'?'Обсудить проект ↗':'Let’s talk ↗'
- document.querySelector('nav').append(link)
-}
 ;(()=>{
  const panel=document.querySelector('.diagram')
  if (!panel) return
@@ -134,4 +241,46 @@ all('form').forEach(f=>{
  addEventListener('pageshow',queue)
  new ResizeObserver(queue).observe(panel.parentNode)
  sync()
+})()
+
+;(() => {
+  const film = document.querySelector('.film')
+  const preview = film.querySelector('video')
+  const dialog = document.querySelector('#film-view')
+  const player = dialog.querySelector('video')
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const play = video => video.play().catch(()=>{}) // Native controls remain usable if autoplay is blocked.
+  function sync(){
+    if(film.hidden || film.classList.contains('away') || document.hidden || motion.matches || navigator.connection?.saveData ||
+        document.querySelector('dialog[open],header.open,form:focus-within,.quiz-box:focus-within')){
+      preview.pause()
+      return
+    }
+    preview.muted = true
+    if(!preview.hasAttribute('src'))preview.src=preview.dataset.src
+    play(preview)
+  }
+  // Keep the form and footer clear, including the last CTA on short mobile screens.
+  const ending = new IntersectionObserver(()=>{
+    film.classList.toggle('away',document.querySelector('#cta').getBoundingClientRect().top < innerHeight)
+    sync()
+  })
+  ending.observe(document.querySelector('#cta'))
+  ending.observe(document.querySelector('footer'))
+  film.querySelector('.film-open').onclick=()=>{
+    preview.pause()
+    dialog.showModal()
+    if(!motion.matches) dialog.animate([{opacity:0,scale:.94},{opacity:1,scale:1}],{duration:380,easing:'cubic-bezier(.16,1,.3,1)'})
+    player.currentTime=0
+    play(player)
+  }
+  film.querySelector('.film-hide').onclick=()=>{film.hidden=true;sync()}
+  dialog.addEventListener('close',()=>{player.pause();sync()})
+  const observer = new MutationObserver(sync)
+  document.querySelectorAll('dialog,header').forEach(el=>observer.observe(el,{attributes:true,attributeFilter:['open','class']}))
+  document.addEventListener('focusin',sync)
+  document.addEventListener('focusout',()=>requestAnimationFrame(sync))
+  document.addEventListener('visibilitychange',sync)
+  motion.addEventListener('change',sync)
+  sync()
 })()
