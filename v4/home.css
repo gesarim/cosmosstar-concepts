@@ -10,8 +10,8 @@ main h2{margin-top:0;text-wrap:balance}
 #home{padding:118px 4vw 58px}
 .hero-copy{max-width:100%;min-width:0}
 .hero-copy h1{font-size:clamp(42px,min(6.45vw,10svh),128px);max-width:17em}
-.hero-copy p{max-width:70ch;font-size:clamp(17px,1.35vw,25px);line-height:1.45}
-.hero-copy small,section>small{max-width:75ch;font-size:clamp(14px,1vw,18px);line-height:1.5;letter-spacing:-.012em;color:#555;text-wrap:balance;text-align:center;display:block;margin:22px auto 0}
+.hero-copy p{max-width:100%;font-size:clamp(18px,1.52vw,26px);line-height:1.45}
+section>small{max-width:75ch;font-size:clamp(14px,1vw,18px);line-height:1.5;letter-spacing:-.012em;color:#555;text-wrap:balance;text-align:center;display:block;margin:22px auto 0}
 #services .practice-heading p{max-width:60ch}
 #services .practice-card h3{line-height:1.08}
 @media(min-width:1100px){
@@ -173,8 +173,8 @@ body:has(dialog[open]){overflow:hidden}
  main h2{margin-bottom:32px}
  #home{padding:96px var(--pad) 44px}
  .hero-copy h1{font-size:clamp(32px,8.85vw,62px);line-height:1.07}
- .hero-copy p{font-size:16px;line-height:1.45;max-width:38ch;text-wrap:pretty}
- .hero-copy small,section>small{font-size:13px;margin-top:18px}
+ .hero-copy p{font-size:clamp(14px,4.35vw,18px)}
+ section>small{font-size:13px;margin-top:18px}
  .ctas{gap:10px;width:100%;margin-top:22px}
  .ctas .btn{width:min(100%,360px);min-height:48px}
  #services .practice-heading{gap:10px;display:grid;grid-template-columns:1fr}

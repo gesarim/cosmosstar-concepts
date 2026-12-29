@@ -4275,136 +4275,84 @@ void main() {
 
                 }
             `,transparent:!0,depthTest:!1,depthWrite:!1}),this.mesh=new oo(t,this.renderMaterial),this.mesh.position.set(0,0,0),this.mesh.scale.set(5,5,5),this.scene.scene.add(this.mesh),this.isOffscreen=!1;let n=this.scene&&this.scene.options&&this.scene.options.container||this.renderer&&this.renderer.domElement;typeof IntersectionObserver<"u"&&n&&(this.visibilityObserver=new IntersectionObserver(s=>{for(let o of s)this.isOffscreen=!o.isIntersecting},{rootMargin:"100px"}),this.visibilityObserver.observe(n))}resize(){this.renderMaterial.uniforms.uRez.value=new ke(this.scene.renderer.domElement.width,this.scene.renderer.domElement.height),this.renderMaterial.uniforms.uPixelRatio.value=this.scene.pixelRatio}update(){if(this.isOffscreen&&this.everRendered){this.skippedFrame=!0,this.didUpdate=!1,this.lastTime=this.scene.clock.getElapsedTime();return}let e=typeof window<"u"&&window.innerWidth<=768;if((e||this.scene.isSlowConnection||typeof document<"u"&&(document.documentElement.dataset.connection==="slow"||document.documentElement.dataset.connection==="save-data")||typeof window<"u"&&typeof window.__agyIsSlowConnection=="function"&&window.__agyIsSlowConnection())&&this.everRendered&&(e&&typeof document<"u"&&document.querySelector("[data-header].menu-open")!==null||(this.frameSkip=(this.frameSkip||0)+1,this.frameSkip%2!=0))){this.skippedFrame=!0,this.didUpdate=!1,this.lastTime=this.scene.clock.getElapsedTime();return}this.skippedFrame=!1,this.didUpdate=!0;let t=bn(this.scene.clock.getElapsedTime()-this.lastTime);this.lastTime=this.scene.clock.getElapsedTime();let i=(this.noise.getVal(this.scene.time*.66+94.234)-.5)*2,r=(this.noise.getVal(this.scene.time*.75+21.028)-.5)*2;this.cursorPos.set(i*.2,r*.1),this.scene.isIntersecting?(this.cursorPos.set(this.scene.intersectionPoint.x*.175+i*.1,this.scene.intersectionPoint.y*.175+r*.1),this.ringPos.set(this.ringPos.x+(this.cursorPos.x-this.ringPos.x)*.02,this.ringPos.y+(this.cursorPos.y-this.ringPos.y)*.02)):(this.cursorPos.set(i*.2,r*.1),this.ringPos.set(this.ringPos.x+(this.cursorPos.x-this.ringPos.x)*.01,this.ringPos.y+(this.cursorPos.y-this.ringPos.y)*.01)),this.particleScale=this.scene.renderer.domElement.width/this.scene.pixelRatio/2e3*this.scene.particlesScale,this.simMaterial.uniforms.uPosition.value=this.everRendered?this.rt1.texture:this.posTex,this.simMaterial.uniforms.uTime.value=this.scene.time,this.simMaterial.uniforms.uDeltaTime.value=t,this.simMaterial.uniforms.uRingRadius.value=.175+Math.sin(this.scene.time*1)*.03+Math.cos(this.scene.time*3)*.02,this.simMaterial.uniforms.uRingPos.value=this.ringPos,this.simMaterial.uniforms.uRingWidth.value=this.scene.ringWidth,this.simMaterial.uniforms.uRingWidth2.value=this.scene.ringWidth2,this.simMaterial.uniforms.uRingDisplacement.value=this.scene.ringDisplacement,this.renderer.setRenderTarget(this.rt2),this.renderer.render(this.simScene,this.simCamera),this.renderer.setRenderTarget(null),this.renderMaterial.uniforms.uPosition.value=this.everRendered?this.rt2.texture:this.posTex,this.renderMaterial.uniforms.uTime.value=this.scene.time,this.renderMaterial.uniforms.uRingPos.value=this.ringPos,this.renderMaterial.uniforms.uParticleScale.value=this.particleScale}postRender(){if(this.skippedFrame||this.didUpdate===!1)return;let e=this.rt1;this.rt1=this.rt2,this.rt2=e,this.everRendered=!0}kill(){this.visibilityObserver&&=(this.visibilityObserver.disconnect(),null),this.mesh.geometry.dispose(),this.mesh.material.dispose(),this.rt1.dispose(),this.rt2.dispose(),this.posTex.dispose(),this.simMaterial.dispose(),this.renderMaterial.dispose()}},bd=class{constructor(e){this.loaded=!1,this.texture=null,this.options=e,this.theme=e.theme||"dark",this.interactive=!!e.interactive,this.options.background=this.theme==="dark"?new Oe("#0069FD"):new Oe(16777215),this.pixelRatio=Math.min(e.pixelRatio||window.devicePixelRatio||1,2),this.particlesScale=e.particlesScale||1,this.density=e.density||200,this.verbose=e.verbose||!1,this.scene=new vn,this.scene.background=this.options.background,this.canvas=document.createElement("canvas"),this.options.container.appendChild(this.canvas),this.canvas.width=this.options.container.offsetWidth,this.canvas.height=this.options.container.offsetHeight,this.canvasRect=null,this.rectDirty=!0,Ve.enabled=!1,this.renderer=new xo({canvas:this.canvas,antialias:!0,alpha:!0,powerPreference:"high-performance",preserveDrawingBuffer:!1,stencil:!1,precision:"highp"}),this.gl=this.renderer.getContext(),this.renderer.extensions.get("EXT_color_buffer_float"),this.renderer.setSize(this.canvas.width,this.canvas.height),this.renderer.setPixelRatio(this.pixelRatio),this.onWindowResize=this.onWindowResize.bind(this),this.onWindowScroll=()=>{this.rectDirty=!0},this.initCamera(),this.initScene(),this.initEvents(),this.clock=new uo,this.time=0,this.lastTime=0,this.dt=0,this.skipFrame=!1,this.isPaused=!1,this.raycaster=new po,this.mouse=new ke,this.intersectionPoint=new O,this.isIntersecting=!1,this.mouseIsOver=!1,this.raycastPlane=new Dt(new Ar(12.5,12.5),new da({color:16711680,visible:!1,side:2})),this.scene.add(this.raycastPlane)}initEvents(){window.addEventListener("resize",this.onWindowResize,{passive:!0}),this.interactive&&window.addEventListener("scroll",this.onWindowScroll,{passive:!0})}onWindowResize(){this.rectDirty=!0,this.canvas.width=this.options.container.offsetWidth,this.canvas.height=this.options.container.offsetHeight,this.renderer.setSize(this.canvas.width,this.canvas.height),this.camera.aspect=this.canvas.width/this.canvas.height,this.camera.updateProjectionMatrix(),this.particles&&this.particles.resize()}initCamera(){this.camera=new At(40,this.gl.drawingBufferWidth/this.gl.drawingBufferHeight,.1,1e3),this.camera.position.z=3.1}initScene(){this.colorControls=this.theme==="dark"?{color1:"#ebebeb",color2:"#ffffff",color3:"#c7c7c7"}:{color1:"#0069FD",color2:"#0069FD",color3:"#4a4a4a"},this.ringWidth=this.options.ringWidth||.107,this.ringWidth2=this.options.ringWidth2||.05,this.ringDisplacement=this.options.ringDisplacement||.15,this.initParticles(),this.options.gui&&this.initGUI(),this.onLoaded()}initParticles(){this.particles=new Ed(this)}initGUI(){this.gui=new Ao({autoPlace:!1}),this.options.container.appendChild(this.gui.domElement),this.gui.domElement.style.position="absolute",this.gui.domElement.style.top="0",this.gui.domElement.style.right="0",this.gui.domElement.style.zIndex="1000";let e=this.gui.addFolder("Colors");e.addColor(this.colorControls,"color1").name("Color 1").onChange(t=>{this.particles.renderMaterial.uniforms.uColor1.value.set(new Oe(t))}),e.addColor(this.colorControls,"color2").name("Color 2").onChange(t=>{this.particles.renderMaterial.uniforms.uColor2.value.set(new Oe(t))}),e.addColor(this.colorControls,"color3").name("Color 3").onChange(t=>{this.particles.renderMaterial.uniforms.uColor3.value.set(new Oe(t))}),e.add(this,"ringWidth").name("Ring Width").min(.001).max(.2).step(.001).onChange(t=>{this.ringWidth=t}),e.add(this,"ringWidth2").name("Ring Width 2").min(.001).max(.2).step(.001).onChange(t=>{this.ringWidth2=t}),e.add(this,"particlesScale").name("Particles Scale").min(.1).max(2).step(.01).onChange(t=>{this.particlesScale=t}),e.add(this,"ringDisplacement").name("Displacement").min(.01).max(1).step(.01).onChange(t=>{this.ringDisplacement=t}),e.add(this,"density").name("Density").min(100).max(300).step(10).onChange(t=>{this.density=t,this.verbose,this.killParticles(),this.initParticles()}),e.open()}stop(){this.isPaused=!0,this.clock.stop(),this.verbose}resume(){this.isPaused=!1,this.clock.start(),this.lastTime=0,this.verbose}killParticles(){this.scene.remove(this.particles.mesh),this.particles.kill()}kill(){this.stop(),window.removeEventListener("resize",this.onWindowResize),window.removeEventListener("scroll",this.onWindowScroll),this.raycastPlane&&(this.scene.remove(this.raycastPlane),this.raycastPlane.geometry.dispose(),this.raycastPlane.material.dispose()),this.renderer&&this.renderer.dispose(),this.canvas&&this.canvas.parentElement&&this.canvas.parentElement.removeChild(this.canvas)}onLoaded(){this.loaded=!0}preRender(){let e=this.clock.getElapsedTime();if(this.dt=bn(e-this.lastTime),this.lastTime=e,this.time+=this.dt,this.particles.update(),!this.interactive){this.isIntersecting=!1;return}if(this.skipFrame=!this.skipFrame,this.skipFrame||!pi.hasMoved)return;(this.rectDirty||!this.canvasRect)&&(this.canvasRect=this.canvas.getBoundingClientRect(),this.rectDirty=!1);let t=this.canvasRect;if(!t.width||!t.height||(this.mouse.x=(pi.cursor.x-t.left)*(pi.screenWidth/t.width),this.mouse.y=(pi.cursor.y-t.top)*(pi.screenHeight/t.height),this.mouse.x=this.mouse.x/pi.screenWidth*2-1,this.mouse.y=-(this.mouse.y/pi.screenHeight)*2+1,this.mouse.x<-1||this.mouse.x>1||this.mouse.y<-1||this.mouse.y>1)){this.mouseIsOver=!1,this.isIntersecting=!1;return}this.mouseIsOver=!0,this.raycaster.setFromCamera(this.mouse,this.camera);let i=this.raycaster.intersectObject(this.raycastPlane);i.length>0?(this.intersectionPoint.copy(i[0].point),this.isIntersecting=!0):this.isIntersecting=!1}render(){this.loaded&&!this.isPaused&&(this.preRender(),(!this.particles||!this.particles.skippedFrame&&this.particles.didUpdate!==!1)&&(this.renderer.setRenderTarget(null),this.renderer.autoClear=!1,this.renderer.clear(),this.renderer.render(this.scene,this.camera),this.postRender()))}postRender(){this.particles.postRender()}},Td=Io(),Tn=()=>!!document.prerendering,wd=()=>{try{return!!document.querySelector('[data-custom-select-open="true"], .header.menu-open, dialog[open], :popover-open')}catch{return!!document.querySelector('[data-custom-select-open="true"], .header.menu-open, dialog[open]')}};document.addEventListener("DOMContentLoaded", () => {
-// Each step chooses a single dot from the live simulation. A tiny pair of
-// render targets keeps its texture coordinates followed by the recent trail.
+// Hero links use the same GPU position texture, projection and model scale as the dots.
 function connectHero(scene,host) {
-  const {particles,renderer}=scene
-  const positions=particles.renderMaterial.uniforms.uPosition
-  particles.renderMaterial.uniforms.uAlpha.value=.68
-  const length=9
-  const target=()=>new ei(length,1,{minFilter:Et,magFilter:Et,depthBuffer:true})
-  let history=target(), next=target()
-  const common={
-    uPosition:positions, uTrail:{value:history.texture},
-    uPointer:{value:new ke(-2000,-2000)},uScreen:{value:new ke(host.clientWidth,host.clientHeight)},
-    uCount:{value:0}, uRadius:{value:56}, uTimeSinceStep:{value:0}, uStep:{value:100}
-  }
-  const lookup=`
-    uniform sampler2D uPosition,uTrail;
-    uniform vec2 uScreen;
-    uniform float uRadius,uCount;
-    vec2 node(int i){
-      return (floor(texelFetch(uTrail,ivec2(i,0),0).xy*255.+.5)+.5)/256.;
-    }
-    vec4 projectDot(vec2 id){
-      vec4 point=texture2D(uPosition,id);
-      return projectionMatrix*modelViewMatrix*vec4(point.xy,0.,1.);
-    }
-    vec2 pixels(vec4 clip){return (clip.xy/clip.w*.5+.5)*uScreen;}
-  `
-  // Preserve earlier nodes. Depth testing in the first pixel selects the
-  // best next neighbour without reading the particle texture back to JS.
-  const selection=new vn()
-  const shift=new Dt(new Ar(2,2),new zt({
-    uniforms:common,depthTest:false,depthWrite:false,
-    vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader:`
-      uniform sampler2D uTrail;
-      void main(){
-        gl_FragColor=texelFetch(uTrail,ivec2(max(0,int(gl_FragCoord.x)-1),0),0);
-      }`
-  }))
-  shift.frustumCulled=false
-  shift.renderOrder=-1
-  const pick=new oo(particles.mesh.geometry,new zt({
-    uniforms:common,
-    vertexShader:lookup+`
-      uniform vec2 uPointer;
-      varying vec2 id;
-      void main(){
-        id=uv;
-        gl_PointSize=1.;
-        gl_Position=vec4(3.,3.,1.,1.);
-        vec4 dotState=texture2D(uPosition,uv);
-        if(dotState.z<.19)return;
-        vec2 p=pixels(projectDot(uv));
-        if(any(lessThan(p,vec2(0.)))||any(greaterThan(p,uScreen)))return;
-        float score=distance(p,uPointer);
-        if(uCount>0.){
-          vec2 head=pixels(projectDot(node(0)));
-          float stepSize=distance(head,p);
-          if(stepSize<.32*uRadius)return;
-          for(int i=1;i<${length};i++){
-            if(float(i)>=uCount)break;
-            if(distance(node(i),uv)<.003)return;
-          }
-          vec2 delta=uPointer-head;
-          vec2 aim=head+delta*min(1.,uRadius/max(length(delta),1.));
-          score=distance(p,aim)+.47*abs(stepSize-uRadius);
-          if(stepSize>1.85*uRadius)score+=uRadius;
-          if(length(delta)>5.5*uRadius)score=distance(p,uPointer);
-        }
-        score+=.12*uRadius*(1.-smoothstep(.24,1.3,dotState.z));
-        gl_Position=vec4(-1.+1./${length}.,0.,clamp(score/(uRadius*4.),0.,1.)*1.98-1.,1.);
-      }`,
-    fragmentShader:'varying vec2 id;void main(){gl_FragColor=vec4(id*256./255.,0.,1.);}'
-  }))
-  pick.scale.copy(particles.mesh.scale)
-  pick.frustumCulled=false
-  selection.add(shift,pick)
-  function advance(){
-    const oldTarget=renderer.getRenderTarget()
-    const oldClear=renderer.autoClear
-    renderer.autoClear=false
-    renderer.setRenderTarget(next)
-    renderer.clear()
-    renderer.render(selection,scene.camera)
-    renderer.setRenderTarget(oldTarget)
-    renderer.autoClear=oldClear
-    ;[history,next]=[next,history]
-    common.uTrail.value=history.texture
-    common.uCount.value=Math.min(length,common.uCount.value+1)
-  }
-
-  // One quad per connection. Only the leading edge is growing. Older
-  // edges taper, retract at the far end and disappear in drawing order.
-  const vertices=[],indices=[]
-  for(let i=0;i<length-1;i++){
+  const particles=scene.particles
+  const uniforms=particles.renderMaterial.uniforms
+  uniforms.uAlpha.value=.68
+  const uv=particles.mesh.geometry.attributes.uv.array
+  const coords=particles.pointsData
+  const vertices=[], endpoints=[], indices=[], buckets=new Map()
+  const cell=6.9
+  function join(i,j) {
     const base=vertices.length/3
-    for(const [end,side] of [[0,-1],[0,1],[1,-1],[1,1]])vertices.push(end,side,i)
+    for(const [end,side] of [[0,-1],[0,1],[1,-1],[1,1]]){
+      vertices.push(end,side,0)
+      endpoints.push(uv[i*2],uv[i*2+1],uv[j*2],uv[j*2+1])
+    }
     indices.push(base,base+2,base+1,base+2,base+3,base+1)
+  }
+  // Pair neighbours in the undeformed Poisson distribution, then fade stretched edges in the shader.
+  for(let i=0;i<particles.count;i++){
+    const x=coords[2*i],y=coords[2*i+1]
+    if(Math.abs(y)>85||Math.abs(x)>196)continue
+    const ix=Math.floor(x/cell),iy=Math.floor(y/cell)
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+      const group=buckets.get((ix+dx)*128+iy+dy)
+      if(!group)continue
+      for(const j of group){
+        if((x-coords[2*j])**2+(y-coords[2*j+1])**2<cell*cell)join(i,j)
+      }
+    }
+    const key=ix*128+iy
+    if(!buckets.has(key))buckets.set(key,[])
+    buckets.get(key).push(i)
   }
   const geo=new hi()
   geo.setAttribute('position',new Mt(new Float32Array(vertices),3))
+  geo.setAttribute('endpoints',new Mt(new Float32Array(endpoints),4))
   geo.setIndex(indices)
+  const pointer={value:new ke(-2000,-2000)},strength={value:0}
+  const dimensions={value:new ke(host.clientWidth,host.clientHeight)}
+  const inputs={uPointer:pointer,uStrength:strength,uDimensions:dimensions}
+  Object.assign(uniforms,inputs)
+  const points=particles.renderMaterial
+  points.vertexShader='uniform vec2 uPointer, uDimensions; uniform float uStrength;\n'+points.vertexShader.replace(
+    'gl_PointSize =',`vec2 projected=(gl_Position.xy/gl_Position.w*0.5+0.5)*uDimensions;
+    float nearPointer=1.-smoothstep(20.,210.,distance(projected,uPointer));
+    gl_PointSize = nearPointer*uStrength*1.35*uPixelRatio +`)
+  points.needsUpdate=true
   const material=new zt({
-    transparent:true,depthTest:false,depthWrite:false,uniforms:common,
-    vertexShader:lookup+`
-      uniform float uTimeSinceStep,uStep;
+    transparent:true,depthTest:false,depthWrite:false,
+    uniforms:{uPosition:uniforms.uPosition,...inputs},
+    vertexShader:`
+      attribute vec4 endpoints;
+      uniform sampler2D uPosition;
+      uniform vec2 uPointer,uDimensions;
+      uniform float uStrength;
       varying float vAlpha,vEdge;
       void main(){
-        int index=int(position.z);
+        vec4 a=texture2D(uPosition,endpoints.xy);
+        vec4 b=texture2D(uPosition,endpoints.zw);
+        vec4 A=projectionMatrix*modelViewMatrix*vec4(a.xy,0.,1.);
+        vec4 B=projectionMatrix*modelViewMatrix*vec4(b.xy,0.,1.);
+        vec2 p=(A.xy/A.w*.5+.5)*uDimensions;
+        vec2 q=(B.xy/B.w*.5+.5)*uDimensions;
+        float len=length(q-p);
+        float proximity=distance((p+q)*.5,uPointer);
+        float alpha=uStrength*(1.-smoothstep(46.,224.,proximity))
+                     *smoothstep(.15,.43,min(a.z,b.z))*(1.-smoothstep(50.,110.,len));
+        vAlpha=alpha*.235;
         vEdge=position.y;
-        vAlpha=0.;
-        gl_Position=vec4(2.,2.,0.,1.);
-        if(position.z+1.>=uCount)return;
-        vec4 A=projectDot(node(index+1)),B=projectDot(node(index));
-        vec2 p=pixels(A),q=pixels(B);
-        float len=distance(q,p);
-        if(len<2.||len>2.45*uRadius)return;
-        float age=position.z+uTimeSinceStep/uStep;
-        float start=smoothstep(6.7,8.,age);
-        float end=min(1.,age);
-        float fade=1.-smoothstep(.45,8.,age);
-        vAlpha=.235*fade*(1.-smoothstep(1.7*uRadius,2.45*uRadius,len));
+        if(alpha<.012 || len<3.){gl_Position=vec4(2.,2.,0.,1.);return;}
         vec2 normal=vec2(p.y-q.y,q.x-p.x)/len;
-        gl_Position=mix(A,B,mix(start,end,position.x));
-        gl_Position.xy+=normal*position.y*1.55*gl_Position.w/uScreen;
+        gl_Position=mix(A,B,position.x);
+        gl_Position.xy+=normal*position.y*1.95*gl_Position.w/uDimensions;
       }`,
     fragmentShader:`
       varying float vAlpha,vEdge;
       void main(){
-        gl_FragColor=vec4(.05,.4,.94,vAlpha*(1.-smoothstep(.18,1.,abs(vEdge))));
+        gl_FragColor=vec4(.0,.38,.99,vAlpha*(1.-smoothstep(.12,1.,abs(vEdge))));
       }`
   })
   const mesh=new Dt(geo,material)
@@ -4413,41 +4361,21 @@ function connectHero(scene,host) {
   mesh.renderOrder=-1
   mesh.visible=false
   scene.scene.add(mesh)
-
-  let moved=-Infinity,stepped=-Infinity,travel=0,reset=true
-  const pointer=common.uPointer.value
+  let last=-Infinity,previous=0
   host.closest('#home').addEventListener('pointermove',event=>{
     if(event.pointerType!=='mouse'&&event.pointerType!=='pen')return
-    const box=host.getBoundingClientRect(),now=performance.now()
-    const x=event.clientX-box.left,y=box.bottom-event.clientY
-    const dist=Math.hypot(x-pointer.x,y-pointer.y)
-    if(dist<.5)return
-    if(now-moved>550||dist>280){reset=true;travel=0}
-    else travel+=dist
-    pointer.set(x,y)
-    moved=now
+    const box=host.getBoundingClientRect()
+    pointer.value.set(event.clientX-box.left,box.bottom-event.clientY)
+    last=performance.now()
   },{passive:true})
-  const resize=new ResizeObserver(()=>{
-    common.uScreen.value.set(host.clientWidth,host.clientHeight)
-    common.uRadius.value=Math.max(35,Math.min(90,host.clientHeight*.061))
-    reset=true
-  })
+  const resize=new ResizeObserver(()=>dimensions.value.set(host.clientWidth,host.clientHeight))
   resize.observe(host)
   return ()=>{
     const now=performance.now()
-    if(now-moved<155&&(reset||now-stepped>=common.uStep.value)){
-      if(reset){
-        common.uCount.value=0
-        advance()
-        reset=false
-      }
-      advance()
-      common.uStep.value=Math.max(63,132-travel*.78)
-      travel=0
-      stepped=now
-    }
-    common.uTimeSinceStep.value=now-stepped
-    mesh.visible=now-stepped<8*common.uStep.value
+    const intensity=Math.max(0,Math.min(1,1-(now-last-160)/900))
+    strength.value+=(intensity-strength.value)*(1-Math.exp(-Math.min(now-previous,80)/70))
+    previous=now
+    mesh.visible=strength.value>.008
   }
 }
   document.querySelectorAll("[data-main-particles-component]").forEach(component => {
