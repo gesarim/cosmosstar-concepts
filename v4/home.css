@@ -14,11 +14,8 @@ main h2{margin-top:0;text-wrap:balance}
 .hero-copy small,section>small{max-width:75ch;font-size:clamp(14px,1vw,18px);line-height:1.5;letter-spacing:-.012em;color:#555;text-wrap:balance;text-align:center;display:block;margin:22px auto 0}
 #services .practice-heading p{max-width:60ch}
 #services .practice-card h3{line-height:1.08}
-.web-link{display:flex;align-items:center;color:var(--blue);gap:8px;min-height:44px}
 @media(min-width:1100px){
  #services .practice-controls{align-items:center}
- #services .web-link{color:var(--slate);margin-right:12px}
- #services .web-link:hover{color:var(--accent)}
  #services .practice-card{padding:1.65vw}
  #services .practice-card h3{font-size:min(2vw,45px)}
  #services .practice-card p{font-size:clamp(15px,1.09vw,24px)}
@@ -57,11 +54,9 @@ main h2{margin-top:0;text-wrap:balance}
 .demo{text-align:left;padding:2.4vw;border-radius:var(--round);background:var(--wash);border:1px solid var(--line);display:flex;flex-direction:column}
 .mini{width:100%;height:15vw;display:grid;place-items:center;overflow:hidden;margin-bottom:2vw;border-radius:1.35vw;color:var(--blue);background:#fff;border:1px solid var(--line)}
 .mini>svg{width:100%;transition:scale .55s}
-.demo:hover .mini>svg{scale:1.055}
 .demo+.demo .mini{background:var(--accent);isolation:isolate}
 .pages{display:grid;text-align:left;padding:1.7vw;gap:.58vw;width:46%;height:115%;background:white;rotate:-9deg;margin-top:2vw;position:relative;box-shadow:1vw 1vw 2.5vw #00224a42;transition:rotate .45s}
 .pages:after{content:'';position:absolute;inset:0;translate:20% 5%;rotate:15deg;background:#fffc;z-index:-1}
-.demo:hover .pages{rotate:-3deg}
 .pages b{font:600 3.6vw/1 manrope;letter-spacing:-.08em}
 .pages i{height:.46vw;background:var(--pale);border-left:3vw solid var(--blue)}
 .pages i:nth-of-type(even){width:66%}
@@ -77,7 +72,6 @@ main h2{margin-top:0;text-wrap:balance}
 .offers article:nth-child(2) .btn{background:white;color:var(--accent)}
 .offers h3{color:inherit;max-width:14em;text-wrap:balance;font-size:clamp(24px,2.25vw,52px);min-height:2.4em}
 .offer-art{color:var(--accent);width:8.6vw;min-width:94px;margin-bottom:2vw;transition:transform .65s}
-.offers article:hover .offer-art{transform:rotate(18deg)}
 .offers article:nth-child(2) .offer-art{color:white}
 .offers strong{margin:2.5vw 0 12px;font-size:clamp(33px,3.35vw,80px);font-weight:520}
 .offers article>span{font-size:clamp(16px,1.2vw,28px)}
@@ -113,6 +107,7 @@ main h2{margin-top:0;text-wrap:balance}
 .meta{margin-top:auto;font-size:clamp(14px,1.02vw,21px);line-height:1.5;color:#535353}
 #more[aria-expanded=true] svg{rotate:180deg}
 #cases{padding-block:4vw;perspective:1300px}
+#cases .cases .wire{background:var(--wash)}
 .cases .wire{width:100%;height:21vw;display:block;margin-bottom:1.8vw}
 #cases h3{text-wrap:balance}
 #cases small{text-align:left;margin:2.5em 0 0}
@@ -185,8 +180,7 @@ body:has(dialog[open]){overflow:hidden}
  #services .practice-heading{gap:10px;display:grid;grid-template-columns:1fr}
  .homepage main #services .practice-heading h2{font-size:clamp(30px,min(8.35vw,5.5svh),48px)}
  #services .practice-heading p{margin-top:10px;line-height:1.35;font-size:15px}
- #services .practice-controls{margin:0;width:100%;gap:8px}
- .web-link{margin-right:auto;font-size:15px}
+ #services .practice-controls{margin:0;width:100%;justify-content:center;gap:8px}
  #services .practice-card{padding:21px}
  #services .practice-art{height:clamp(78px,15svh,148px)}
  #services .practice-card h3{font-size:clamp(23px,6.35vw,34px)}
@@ -324,3 +318,8 @@ body:has(dialog[open]){overflow:hidden}
 .core canvas{display:block;width:100%;height:100%}
 .hub:not(.rotating) .core,.hub.rotating .float{display:none}
 @media(max-width:760px){.model .hub{width:min(100%,320px)}}
+
+/* Hover changes the colour or shadow without shifting a control or its icon. */
+.homepage .btn:hover,.homepage .up:hover,.homepage .practice-card:hover{transform:none}
+.homepage .btn:hover .arrow{translate:none}
+.homepage .film-open:hover .film-play,.homepage .practice-card:hover .practice-art svg{scale:none;rotate:none}

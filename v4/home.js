@@ -451,7 +451,7 @@ if(!motion.matches && 'IntersectionObserver' in window){
     play(preview)
   }
   // Don't cover controls or document previews as they cross the floating player.
-  const protectedAreas=document.querySelectorAll('.practice-controls,.demo,.offers .btn,.articles button,.station,#more,#faq summary,.ctas,.web-link')
+  const protectedAreas=document.querySelectorAll('.practice-controls,.demo,.offers .btn,.articles button,.station,#more,#faq summary,.ctas')
   let nearPlayer
   function guardControls(){
     nearPlayer?.disconnect()
