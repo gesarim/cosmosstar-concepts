@@ -27,7 +27,9 @@ document.addEventListener('click',event=>{
     if(target.id==='services')scrollBy({top:82,behavior:'instant'})
     return
   }
+  followDestination(target)
   wheel.scrollTo(target,{offset:target.id==='services'?82:0,duration:1.04,easing:t=>1-(1-t)**4,onComplete:()=>{
+    releaseDestination()
     target.setAttribute('tabindex','-1');target.focus({preventScroll:true})
   }})
 })
@@ -95,38 +97,48 @@ const contact = header.querySelector('.btn')
 const mobileContact = contact.cloneNode(true)
 mobileContact.className = 'mobile-cta'
 nav.append(mobileContact)
-const bySection = new Map(links.filter(a=>a.hash).map(a => [a.hash.slice(1), a]))
-const topics = {issues:'',integration:'services',services:'',industries:'cases',growth:'product',shop:'store',
-  method:'method',partners:'method',award:'method',press:'method',cases:'method',start:'services'}
-const stops = all('main > section').map(section => {
-  const key = section.matches('.case-note') ? 'cases' : topics[section.id] ?? section.id
-  const link = section.id === 'cta' ? links[3] : bySection.get(key)
-  return [section, link || (document.body.classList.contains('inner') ? links[0] : null)]
-})
-let current, pending = 0
+// The active section is independent of the selected card in the services deck.
+const stops=links.map(link=>[document.getElementById(link.hash.slice(1)),link]).filter(([section])=>section&&!section.hidden)
+let current, pending=0, destination=null, releaseTimer
 function placeIndicator(){
-  if(!current || current === contact || compact.matches) return
+  if(!current||compact.matches)return
   nav.style.setProperty('--left',current.offsetLeft+'px')
   nav.style.setProperty('--width',current.offsetWidth+'px')
 }
+function releaseDestination(){
+  clearTimeout(releaseTimer)
+  destination=null
+  requestSync()
+}
+function followDestination(target){
+  destination=target
+  clearTimeout(releaseTimer)
+  releaseTimer=setTimeout(releaseDestination,1300)
+  requestSync()
+}
+for(const type of ['wheel','touchstart','keydown','pointerdown']){
+  addEventListener(type,()=>{if(destination)releaseDestination()},{passive:true})
+}
 function syncHeader(){
-  pending = 0
-  const line = Math.max(100, Math.min(350, innerHeight * .33))
-  let active = null
-  for(const [section, link] of stops){
-    if(section.getBoundingClientRect().top > line) break
-    if(section.id==='services'){
-      const id=section.querySelector('[data-slot="0"] a')?.id
-      active=['product','websites'].includes(id)?links[1]:links[0]
-    }else active = link
+  pending=0
+  const line=Math.max(110,Math.min(330,innerHeight*.33))
+  let active=null
+  for(const [section,link] of stops){
+    if(destination){
+      if(section===destination)active=link
+    }else{
+      const threshold=line+(link===current?10:-10)
+      if(section.getBoundingClientRect().top>threshold)break
+      active=link
+    }
   }
-  header.classList.toggle('scrolled',scrollY > 36)
-  if(current === active) return
+  header.classList.toggle('scrolled',scrollY>36)
+  if(current===active)return
   current?.removeAttribute('aria-current')
-  current = active
+  current=active
   current?.setAttribute('aria-current','location')
-  currentLabel.textContent = current?.textContent || ''
-  nav.classList.toggle('tracking',!!current && current !== contact)
+  currentLabel.textContent=current?.textContent||''
+  nav.classList.toggle('tracking',!!current)
   placeIndicator()
 }
 function requestSync(){
@@ -148,7 +160,7 @@ syncHeader()
   const deck = section.querySelector('.practice-grid')
   const cards = [...deck.children]
   const [back, next] = section.querySelectorAll('button')
-  const small = matchMedia('(max-width:760px)'), wide=matchMedia('(min-width:1100px)')
+  const small = matchMedia('(max-width:760px)')
   const english = document.documentElement.lang === 'en'
   let active = 0
 
@@ -178,23 +190,23 @@ syncHeader()
     card.querySelector('a').draggable = false
   })
   function select(index) {
-    const n = cards.length
+    const n = cards.length, middle = Math.floor(n / 2)
     active = ((index%n)+n)%n
     cards.forEach((card,i) => {
-      const slot = (i-active+n+(wide.matches?2:3))%n-(wide.matches?2:3)
-      card.classList.toggle('outside', wide.matches ? slot < -1 || slot > 4 : Math.abs(slot)>2)
-      card.inert = wide.matches ? slot<0 || slot>3 : Math.abs(slot)>(small.matches ? 0 : 1)
+      const slot = (i-active+n+middle)%n-middle
+      card.classList.toggle('outside', Math.abs(slot)>2)
+      card.inert = Math.abs(slot)>(small.matches ? 0 : 1)
       card.dataset.slot = slot
       card.style.setProperty('--slot',slot)
     })
-    if(home)requestSync()
-    else section.querySelector('.practice-position').textContent=String(active+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')
+    if(!home)section.querySelector('.practice-position').textContent=String(active+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')
     deck.setAttribute('aria-label',(active+1)+' / '+n+' · '+cards[active].querySelector('h3').textContent)
   }
-  // Keep the offset fractional until the gesture ends, including across the 8 → 1 seam.
+  // Keep the offset fractional until the gesture ends, including across the last-to-first seam.
   let pan, settleTimer
   let jump
   function show(index) {
+    releaseDestination()
     clearTimeout(settleTimer)
     pan = null
     deck.classList.remove('panning')
@@ -250,7 +262,6 @@ syncHeader()
   addEventListener('hashchange',followHash)
   if(location.hash) addEventListener('load',()=>requestAnimationFrame(followHash),{once:true})
   small.addEventListener('change',()=>select(active))
-  wide.addEventListener('change',()=>select(active))
   back.onclick=()=>show(active-1)
   next.onclick=()=>show(active+1)
   section.addEventListener('keydown',event=>{
@@ -520,9 +531,9 @@ nodes.forEach((node,i)=>{
    centerNode()
  }
 })
-// Partners. The working mockup explicitly includes unverified entries.
+// Continuous partner rails. CSS shows the original list for reduced motion.
 const records=all('#registry li')
-if(!records.length){$('.marquee').hidden=true;$('#pause').hidden=true}
+if(!records.length) $('.marquee').hidden=true
 const rails=[0,1].map((n)=>{
  const rail=document.createElement('div')
  rail.className='rail-track'
@@ -533,22 +544,6 @@ const rails=[0,1].map((n)=>{
  return rail
 })
 $('.marquee').append(...rails)
-$('#registry').hidden=true
-const pause=$('#pause')
-function pauseRails(paused){
- $('#registry').hidden=!paused
- $('.marquee').classList.toggle('paused',paused)
- pause.setAttribute('aria-pressed',paused)
- pause.setAttribute('aria-label',paused?'Продолжить движение':'Остановить движение')
- pause.textContent=paused?'▷':'Ⅱ'
-}
-pause.onclick=()=>{
- const y=pause.getBoundingClientRect().top
- pauseRails(pause.getAttribute('aria-pressed')!=='true')
- window.scrollBy({top:pause.getBoundingClientRect().top-y,behavior:'instant'})
-}
-pauseRails(reduce.matches)
-reduce.addEventListener('change',()=>pauseRails(reduce.matches))
 const more=$('#more'), extra=all('.articles button').slice(3)
 more.hidden=!extra.length
 more.onclick=()=>{
@@ -585,42 +580,4 @@ form.onsubmit=event=>{
  link.click()
 }
 if(location.protocol==='file:')document.querySelector('a[href="../v3/solutions/audit/"]').href='../v3/solutions/audit/index.html'
-// A thin network around the original particle scene
-const canvas=$('#mesh'),ctx=canvas.getContext('2d')
-let w,h,pts,frame,visible=true,last=0
-function resize(){
- const d=Math.min(devicePixelRatio,2)
- w=canvas.clientWidth;h=canvas.clientHeight
- canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0)
- let seed=873
- const rand=()=>((seed=seed*16807%2147483647)/2147483647)
- pts=Array.from({length:Math.round((w+h)/9)},()=>{
-  const a=rand()*6.283,r=.76+rand()*.48
-  return [w*(.5+.54*r*Math.cos(a)),h*(.5+.56*r*Math.sin(a)),rand()*6.28]
- })
- draw(0)
-}
-function draw(time){
- ctx.clearRect(0,0,w,h)
- const range=Math.min(148,Math.max(76,w*.095))
- const pos=pts.map(([x,y,a])=>[x+14*Math.sin(a+time*.00024),y+18*Math.cos(a+time*.00028)])
- ctx.fillStyle='#0069fd88';ctx.lineWidth=.85
- pos.forEach(([x,y],i)=>{
-  ctx.beginPath();ctx.arc(x,y,i%7?1.12:2.6,0,Math.PI*2);ctx.fill()
-  for(let j=0;j<i;j++){
-   const [u,v]=pos[j],d=(x-u)**2+(y-v)**2
-   if(d>range*range)continue
-   ctx.strokeStyle='rgba(0,105,253,'+(.23*(1-Math.sqrt(d)/range))+')'
-   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
-  }
- })
-}
-function loop(t){
- if(t-last>48){draw(t);last=t}
- frame=requestAnimationFrame(loop)
-}
-function toggle(){cancelAnimationFrame(frame);if(visible&&!reduce.matches)frame=requestAnimationFrame(loop)}
-new ResizeObserver(resize).observe(canvas)
-new IntersectionObserver(([e])=>{visible=e.isIntersecting;toggle()}).observe(canvas)
-reduce.addEventListener('change',toggle)
 })()
