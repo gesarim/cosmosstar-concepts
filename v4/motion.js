@@ -149,7 +149,7 @@ if(!reduced.matches){
     canvas.hidden=reduce.matches
     if(visible&&!reduce.matches&&!document.hidden)frame=requestAnimationFrame(tick)
   }
-  new ResizeObserver(resize).observe(ring)
+  new ResizeObserver(()=>requestAnimationFrame(resize)).observe(ring)
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(ring)
   reduce.addEventListener('change',sync)
   document.addEventListener('visibilitychange',sync)
@@ -237,7 +237,7 @@ if(!reduced.matches){
     box.parentElement.classList.toggle('rotating',!reduce.matches)
     if(visible&&!reduce.matches&&!document.hidden)frame=requestAnimationFrame(tick)
   }
-  new ResizeObserver(resize).observe(box)
+  new ResizeObserver(()=>requestAnimationFrame(resize)).observe(box)
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(box)
   reduce.addEventListener('change',sync)
   document.addEventListener('visibilitychange',sync)

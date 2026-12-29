@@ -52,7 +52,7 @@ function pinSteps(section,stage,count,select){
     update()
   }
   measure()
-  new ResizeObserver(measure).observe(stage)
+  new ResizeObserver(()=>requestAnimationFrame(measure)).observe(stage)
   addEventListener('resize',measure)
   addEventListener('pageshow',measure)
   addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(update)},{passive:true})
