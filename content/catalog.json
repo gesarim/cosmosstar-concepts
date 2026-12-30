@@ -1,0 +1,163 @@
+{
+  "partners": [
+    {
+      "name": "Битрикс24",
+      "category": "CRM и автоматизация",
+      "logo": "bitrix24-color.svg",
+      "dark": false,
+      "verified": true,
+      "source": "https://www.bitrix24.ru/about/brandbook.php"
+    },
+    {
+      "name": "1С-Битрикс",
+      "category": "CMS и сайты",
+      "logo": "1c-bitrix.svg",
+      "dark": false,
+      "verified": true,
+      "source": "https://www.1c-bitrix.ru/"
+    },
+    {
+      "name": "UIS",
+      "category": "Телефония и аналитика",
+      "logo": "uis.png",
+      "dark": false,
+      "verified": true,
+      "source": "https://www.uiscom.ru/o-kompanii/"
+    },
+    {
+      "name": "Аспро",
+      "category": "Готовые сайты / CMS",
+      "logo": "aspro.png",
+      "dark": false,
+      "verified": true,
+      "source": "https://www.1c-bitrix.ru/partners/310879.php"
+    },
+    {
+      "name": "Southmedia",
+      "category": "Маркетинг / сотрудничество",
+      "logo": "southmedia.svg",
+      "dark": false,
+      "verified": true,
+      "source": "https://southmedia.ru/"
+    },
+    {
+      "name": "Wazzup",
+      "category": "Мессенджеры / CRM",
+      "logo": null,
+      "dark": false,
+      "verified": true,
+      "source": "https://wazzup24.ru/official-partnership/"
+    },
+    {
+      "name": "Телфин",
+      "category": "Телефония",
+      "logo": "telfin.png",
+      "dark": false,
+      "verified": true,
+      "source": "https://www.bitrix24.ru/apps/app/telphin.integration/"
+    },
+    {
+      "name": "AdminVPS",
+      "category": "Хостинг и серверы",
+      "logo": null,
+      "dark": false,
+      "verified": true,
+      "source": "https://adminvps.ru/about/referral-program.php"
+    },
+    {
+      "name": "Яндекс Бизнес",
+      "category": "Реклама и продвижение",
+      "logo": "yandex-business.svg",
+      "dark": true,
+      "verified": true,
+      "source": "https://business.yandex.ru/"
+    },
+    {
+      "name": "ChatApp",
+      "category": "Мессенджеры / CRM",
+      "logo": "chatapp.svg",
+      "dark": false,
+      "verified": true,
+      "source": "https://chatapp.online/"
+    },
+    {
+      "name": "Selectel",
+      "category": "Облачная инфраструктура",
+      "logo": "selectel.svg",
+      "dark": false,
+      "verified": true,
+      "source": "https://brand.selectel.ru/"
+    },
+    {
+      "name": "Click.ru",
+      "category": "Рекламная платформа",
+      "logo": "click-black.svg",
+      "dark": false,
+      "verified": true,
+      "source": "https://click.ru/click/logo"
+    },
+    {
+      "name": "Билайн",
+      "category": "Связь и телефония",
+      "logo": null,
+      "dark": false,
+      "verified": true,
+      "source": "https://www.bitrix24.ru/apps/app/simplex.beelinecloudpbx/"
+    },
+    {
+      "name": "Scloud",
+      "category": "Облачная 1С",
+      "logo": "scloud.svg",
+      "dark": false,
+      "verified": true,
+      "source": "https://scloud.ru/"
+    }
+  ],
+  "publications": [
+    {
+      "source": "Бизнес-секреты",
+      "title": "Кто отвечает за ошибки цифрового продавца",
+      "date": "2 сентября 2026",
+      "role": "Авторская статья",
+      "lead": "Что делать, если ИИ-помощник пообещал клиенту лишнюю скидку?",
+      "detail": "Павел Пушкарёв разбирает, как задать полномочия цифрового продавца, контролировать его ответы и вовремя подключать менеджера.",
+      "url": "https://secrets.tbank.ru/blogi-kompanij/otvetstvennost-za-oshibki-tsifrovogo-prodavtsa/"
+    },
+    {
+      "source": "Инвест-Форсайт",
+      "title": "Будущее мобильных приложений",
+      "date": "30 апреля 2026",
+      "role": "Авторская статья",
+      "lead": "Как машинное обучение меняет мобильный маркетинг и работу с клиентами.",
+      "detail": "Павел Пушкарёв рассказывает, как приложения подстраивают рекомендации под интересы пользователей и какие технологии меняют привычные сценарии покупок.",
+      "url": "https://www.if24.ru/budushhee-mobilnyh-prilozhenii/"
+    },
+    {
+      "source": "РБК",
+      "title": "Российские компании судятся с сотрудниками, делавшими работу с помощью ИИ",
+      "date": "29 апреля 2026",
+      "role": "Статья",
+      "lead": "Кто отвечает за ошибки в работе, которую сотрудник поручил нейросети?",
+      "detail": "РБК разбирает, как ошибки в коде, дизайне и бизнес-стратегиях приводят к спорам между сотрудниками и работодателями.",
+      "url": "https://pro.rbc.ru/demo/69ea2f899a794706b7bd236b"
+    },
+    {
+      "source": "Аргументы и факты",
+      "title": "Какие профессии будут востребованы: влияние искусственного интеллекта",
+      "date": "24 июня 2024",
+      "role": "Экспертный комментарий",
+      "lead": "Какие задачи переходят к роботам и чему стоит учиться специалистам.",
+      "detail": "Павел Пушкарёв объясняет, как автоматизация меняет работу в продажах и маркетинге и почему при выборе работодателя стоит обратить внимание на обучение.",
+      "url": "https://aif.ru/money/business/prodavcam-v-analitiki-nazvany-professii-kotorye-budut-vostrebovany-v-rf"
+    },
+    {
+      "source": "Большой Сочи",
+      "title": "Компания КосмосСтар продолжает покорять новые вершины",
+      "date": "11 декабря 2023",
+      "role": "О компании",
+      "lead": "Региональный конкурс «Экспортёр года» и работа на зарубежных рынках.",
+      "detail": "Редакция рассказывает о втором месте CosmosStar в номинации высоких технологий и о том, какие задачи компания решает для клиентов.",
+      "url": "https://big-sochi.online/2023/12/11/kompaniya-kosmosstar-prodolzhaet-pokoryat-novye-vershiny/"
+    }
+  ]
+}

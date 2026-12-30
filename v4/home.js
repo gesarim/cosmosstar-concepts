@@ -97,8 +97,9 @@ const contact = header.querySelector('.btn')
 const mobileContact = contact.cloneNode(true)
 mobileContact.className = 'mobile-cta'
 nav.append(mobileContact)
-// The active section is independent of the selected card in the services deck.
-const stops=links.map(link=>[document.getElementById(link.hash.slice(1)),link]).filter(([section])=>section&&!section.hidden)
+// The development link targets a tile inside the services section.
+const websiteLink = links.find(link=>link.hash==='#websites')
+const stops=links.filter(link=>link!==websiteLink).map(link=>[document.getElementById(link.hash.slice(1)),link]).filter(([section])=>section&&!section.hidden)
 let current, pending=0, destination=null, releaseTimer
 function placeIndicator(){
   if(!current||compact.matches)return
@@ -132,6 +133,8 @@ function syncHeader(){
       active=link
     }
   }
+  if(!destination && active?.hash==='#partners' && $('#award').getBoundingClientRect().top<=line)active=$('nav a[href="#method"]')
+  if(active?.hash==='#services' && $('#websites').parentElement.classList.contains('selected'))active=websiteLink
   header.classList.toggle('scrolled',scrollY>36)
   if(current===active)return
   current?.removeAttribute('aria-current')
@@ -160,7 +163,7 @@ syncHeader()
   const deck = section.querySelector('.practice-grid')
   const cards = [...deck.children]
   const [back, next] = section.querySelectorAll('button')
-  const small = matchMedia('(max-width:760px)')
+  const small = matchMedia('(max-width:980px)')
   const english = document.documentElement.lang === 'en'
   let active = 0
 
@@ -190,17 +193,21 @@ syncHeader()
     card.querySelector('a').draggable = false
   })
   function select(index) {
-    const n = cards.length, middle = Math.floor(n / 2)
+    const n = cards.length
     active = ((index%n)+n)%n
     cards.forEach((card,i) => {
-      const slot = (i-active+n+middle)%n-middle
-      card.classList.toggle('outside', Math.abs(slot)>2)
-      card.inert = Math.abs(slot)>(small.matches ? 0 : 1)
+      const slot = (i-active+n+1)%n-1
+      card.inert = slot<0 || slot>3
+      card.classList.toggle('outside',card.inert)
       card.dataset.slot = slot
       card.style.setProperty('--slot',slot)
     })
-    if(!home)section.querySelector('.practice-position').textContent=String(active+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')
-    deck.setAttribute('aria-label',(active+1)+' / '+n+' · '+cards[active].querySelector('h3').textContent)
+    highlight(active)
+  }
+  function highlight(index){
+    cards.forEach((card,i)=>card.classList.toggle('selected',i===index))
+    deck.setAttribute('aria-label',(index+1)+' / '+cards.length+' · '+cards[index].querySelector('h3').textContent)
+    requestSync()
   }
   // Keep the offset fractional until the gesture ends, including across the last-to-first seam.
   let pan, settleTimer
@@ -211,8 +218,9 @@ syncHeader()
     pan = null
     deck.classList.remove('panning')
     deck.style.removeProperty('--pan')
-    if(jump)jump((index%cards.length+cards.length)%cards.length)
-    else select(index)
+    const target=(index%cards.length+cards.length)%cards.length
+    if(jump)jump(target)
+    if(active!==target || !cards[target].classList.contains('selected'))select(target)
   }
   function moveBy(pixels) {
     if(!pan) {
@@ -242,32 +250,45 @@ syncHeader()
     })
   }
   const targets=cards.map(card=>home?card.querySelector('a').id:card.id)
+  function showTarget(index){
+    // A direct link highlights the requested tile without hiding the other main services.
+    show(index<4 ? 0 : index)
+    highlight(index)
+  }
   function followHash(){
     const index=targets.indexOf(location.hash.slice(1))
-    if(index>=0)show(index)
+    if(index>=0)showTarget(index)
   }
   // Fragment links to an offscreen card must move its scroll position as well.
   document.addEventListener('click',e=>{
     if(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)return
     const link=e.target.closest('a[href^="#"]')
     if(!link)return
+    if(link.hash==='#services'){
+      if(innerHeight<=620)select(0)
+      else highlight(0)
+    }
     const index=targets.indexOf(link.hash.slice(1))
     if(index<0)return
     if(home){
       e.preventDefault()
       if(location.hash!==link.hash)history.pushState(null,'',link.hash)
     }
-    show(index)
+    showTarget(index)
   })
   addEventListener('hashchange',followHash)
-  if(location.hash) addEventListener('load',()=>requestAnimationFrame(followHash),{once:true})
-  small.addEventListener('change',()=>select(active))
-  back.onclick=()=>show(active-1)
-  next.onclick=()=>show(active+1)
+  // WebKit can apply its initial anchor scroll after load, once fonts affect the grid.
+  if(location.hash) addEventListener('pageshow',()=>{
+    document.fonts.ready.then(()=>requestAnimationFrame(()=>requestAnimationFrame(followHash)))
+  },{once:true})
+  small.addEventListener('change',settle)
+  const selectedIndex=()=>cards.findIndex(card=>card.classList.contains('selected'))
+  back.onclick=()=>show(selectedIndex()-1)
+  next.onclick=()=>show(selectedIndex()+1)
   section.addEventListener('keydown',event=>{
     if(!['ArrowLeft','ArrowRight'].includes(event.key)) return
     event.preventDefault()
-    show(active+(event.key==='ArrowRight'?1:-1))
+    show(selectedIndex()+(event.key==='ArrowRight'?1:-1))
     if(deck.contains(event.target)) cards[active].querySelector('a').focus({preventScroll:true})
   })
   let drag, swiped = false
@@ -451,7 +472,7 @@ if(!motion.matches && 'IntersectionObserver' in window){
     play(preview)
   }
   // Don't cover controls or document previews as they cross the floating player.
-  const protectedAreas=document.querySelectorAll('.practice-controls,.demo,.offers .btn,.articles button,.station,#more,#faq summary,.ctas')
+  const protectedAreas=document.querySelectorAll('.practice-controls,.practice-grid,.demo,.offers .btn,.articles button,.station,#more,#faq summary,.ctas,#registry,.award-photo')
   let nearPlayer
   function guardControls(){
     nearPlayer?.disconnect()
@@ -495,6 +516,12 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)')
 // Architecture
 const stations=all('.station'), paths=all('.trace'), explanations=all('#explain>div')
 stations.forEach((button,index)=>button.onclick=()=>{
+  const progress = [0,0,0,1,1,1,2,2,3,4][index]
+  all('.order-path li').forEach((item,i)=>{
+    item.classList.toggle('passed',i<progress)
+    if(i===progress)item.setAttribute('aria-current','step')
+    else item.removeAttribute('aria-current')
+  })
   stations.forEach((b,i)=>{
     b.setAttribute('aria-pressed',i===index)
     paths[i].classList.toggle('on',i===index)
@@ -531,19 +558,6 @@ nodes.forEach((node,i)=>{
    centerNode()
  }
 })
-// Continuous partner rails. CSS shows the original list for reduced motion.
-const records=all('#registry li')
-if(!records.length) $('.marquee').hidden=true
-const rails=[0,1].map((n)=>{
- const rail=document.createElement('div')
- rail.className='rail-track'
- const set=document.createElement('ul')
- records.filter((_,i)=>Math.floor(i/Math.ceil(records.length/2))===n).forEach(item=>set.append(item.cloneNode(true)))
- rail.append(set)
- for(let i=0;i<3;i++){const copy=set.cloneNode(true);copy.setAttribute('aria-hidden','true');rail.append(copy)}
- return rail
-})
-$('.marquee').append(...rails)
 const more=$('#more'), extra=all('.articles button').slice(3)
 more.hidden=!extra.length
 more.onclick=()=>{
