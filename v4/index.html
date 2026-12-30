@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// On reload, reset the viewport before the carousel processes any fragment.
+(() => {
+  const navigation = performance.getEntriesByType('navigation')[0]
+  if (navigation ? navigation.type !== 'reload' : performance.navigation?.type !== 1) return
+  const previous = history.scrollRestoration
+  if (previous) history.scrollRestoration = 'manual'
+  if (location.hash) history.replaceState(history.state, '', location.href.split('#')[0])
+  addEventListener('pageshow', () => {
+    requestAnimationFrame(() => {
+      if (scrollX || scrollY) scrollTo({top:0, left:0, behavior:'instant'})
+      if (previous) history.scrollRestoration = previous
+    })
+  }, {once:true})
+})()
+</script>
 <title>Цифровой консалтинг и цифровая трансформация бизнеса | CosmosStar</title>
 <meta name="description" content="CosmosStar: цифровая трансформация, внедрение Битрикс24, разработка корпоративных сайтов, автоматизация, ИИ и маркетинг. Обсудите задачу бизнеса">
 <link rel="icon" href="../v3/images/favicon.png?v=2"><link rel="stylesheet" href="../v3/style.css?v=16">
